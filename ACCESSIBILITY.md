@@ -115,6 +115,19 @@ Nothing cut off or overlapping, and no horizontal scrolling in a list.
     UI Automation: the main and VM windows' text reads as text with its
     words, Tab skips it, Ctrl+A and Ctrl+C copied a help text, and Ctrl+C
     copied a row of the VM's details. Not yet checked with Narrator itself.
+  * 2026-11-28 (#555): Close and Back buttons, new button places, keyboard
+    shortcuts and hints. A hint is both the tooltip and the help text, in bold
+    text at the windows' size and in the theme's colors
+    (`HeaderAndShortcutTests`). Checked in the app, in the dark theme at 300%
+    on a 3840 by 2160 screen, with UI Automation and screenshots: hints showed
+    on keyboard focus; Tab went through the main window in order; Alt+C,
+    Alt+N, Alt+S, Alt+L, F5, F8, Shift+F8 and Enter worked; Escape and Back
+    returned to the opening window; Escape left the main window open, and its
+    Close button closed it with other windows open. In a small main window Tab
+    scrolled Build new VM into view. F8 was tried with no VM needing
+    attention. F1, and the build progress, restore, recovery keys, password
+    and log windows' hints, were not checked, nor were the light and High
+    Contrast themes. Not yet checked with Narrator itself.
 
 ### High Contrast
 
