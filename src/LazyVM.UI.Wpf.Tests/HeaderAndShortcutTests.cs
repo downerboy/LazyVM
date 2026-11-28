@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Xml.Linq;
@@ -141,6 +142,24 @@ public sealed class HeaderAndShortcutTests
         Assert.Equal("Opens it (F1)", tip);
         Assert.Equal("Opens it (F1)", help);
         Assert.True(cleared, "A hint taken away leaves its tooltip or help text behind.");
+    }
+
+    /// <summary>Windows' own tooltip is small, light text on white in every theme.</summary>
+    [Fact]
+    public void AToolTip_IsBoldFullSizeTextInTheThemesColors()
+    {
+        var (weight, size, ink, card) = WpfThread.Dispatcher.Invoke(() =>
+        {
+            var tip = new ToolTip { Style = Application.Current.TryFindResource(typeof(ToolTip)) as Style };
+            return (tip.FontWeight, tip.FontSize,
+                    ReferenceEquals(tip.Foreground, Application.Current.FindResource("LvInk")),
+                    ReferenceEquals(tip.Background, Application.Current.FindResource("LvCard")));
+        });
+
+        Assert.Equal(FontWeights.Bold, weight);
+        Assert.True(size >= 16, $"The tooltip's text is {size}, smaller than the windows' text.");
+        Assert.True(ink, "The tooltip's text is not the theme's ink.");
+        Assert.True(card, "The tooltip is not on the theme's card color.");
     }
 
     [Fact]

@@ -82,6 +82,18 @@
         <Setter Property="Margin" Value="0,0,0,12" />
     </Style>
 
+    <!-- Hints (#555): bold, at the windows' text size, in the theme's colors, not Windows' small text on white. -->
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource LvCard}" />
+        <Setter Property="Foreground" Value="{DynamicResource LvInk}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LvInkMuted}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="FontFamily" Value="{StaticResource LvFont}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
     <Style x:Key="LvPanel" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource LvCard}" />
         <Setter Property="BorderBrush" Value="{DynamicResource LvCardBorder}" />
