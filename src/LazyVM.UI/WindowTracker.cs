@@ -70,6 +70,7 @@ public abstract class WindowTracker
                     CloseWindow(child);
                 }
             }
+            ReturnFrom(opener);
         });
     }
 
@@ -93,6 +94,25 @@ public abstract class WindowTracker
 
     protected abstract void BringToFront(ViewModelBase viewModel);
 
+    /// <summary>Brings the main window, which is not tracked, to the front. Nothing happens once it has closed.</summary>
+    protected abstract void BringMainToFront();
+
     /// <summary>Closes the window of <paramref name="viewModel"/>, which calls the action <see cref="Show"/> was given.</summary>
     protected abstract void CloseWindow(ViewModelBase viewModel);
+
+    /// <summary>
+    /// Puts the user back in the window that opened the one just closed, or in
+    /// the main window when none did (#555). A window that closes because its
+    /// opener is closing goes nowhere: the opener says where to go.
+    /// </summary>
+    private void ReturnFrom(ViewModelBase? opener)
+    {
+        if (opener is null)
+        {
+            BringMainToFront();
+        } else if (_Open.ContainsValue(opener))
+        {
+            BringToFront(opener);
+        }
+    }
 }

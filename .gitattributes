@@ -11,3 +11,4 @@
 
 # Binary: never merged or converted.
 *.docx binary
+*.ico  binary

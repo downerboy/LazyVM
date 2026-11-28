@@ -9,35 +9,50 @@
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="LazyVM" Width="1100" Height="720" MinWidth="320"
         Style="{StaticResource LvWindow}">
+    <Window.CommandBindings>
+        <CommandBinding Command="Close" Executed="CloseWindow" />
+    </Window.CommandBindings>
+    <!-- No Escape here, so it cannot close the app by accident; Alt+F4 does. -->
     <Window.InputBindings>
         <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
         <KeyBinding Key="F1" Command="{Binding HelpCommand}" />
+        <KeyBinding Key="F8" Command="{Binding NextAttentionCommand}" />
+        <KeyBinding Key="F8" Modifiers="Shift" Command="{Binding PreviousAttentionCommand}" />
+        <KeyBinding Key="S" Modifiers="Alt" Command="{Binding SecurityFindingsCommand}" />
+        <KeyBinding Key="L" Modifiers="Alt" Command="{Binding LogCommand}" />
     </Window.InputBindings>
 
     <!-- At large text sizes and zoom the page scrolls instead of squeezing the list out of sight (#502). -->
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="660">
+    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="800">
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <WrapPanel>
-                <TextBlock Text="LazyVM" Style="{StaticResource LvTitle}" VerticalAlignment="Center" Margin="0,0,24,0" />
-                <WrapPanel VerticalAlignment="Center">
-                    <!-- Only while the selected VM builds: its progress window, opened again after it was closed (#498). -->
-                    <Button Content="Build progress" Command="{Binding BuildProgressCommand}" Margin="0,0,8,0"
-                            Visibility="{Binding SelectedVMIsBuilding, Converter={StaticResource VisibleWhenTrue}}"
-                            AutomationProperties.Name="{Binding SelectedVM.Name, StringFormat='Progress of the build of {0}'}" />
-                    <Button Content="Build new VM" Command="{Binding BuildCommand}" Margin="0,0,8,0" />
-                    <Button Content="Refresh" Command="{Binding RefreshCommand}"
-                            AutomationProperties.Name="Refresh the list (F5)" />
-                    <Button Content="Cancel refresh" Command="{Binding CancelRefreshCommand}" Margin="8,0,0,0"
-                            Visibility="{Binding IsRefreshing, Converter={StaticResource VisibleWhenTrue}}" />
-                    <Button Content="Checks" Command="{Binding HostChecksCommand}" Margin="8,0,0,0"
-                            AutomationProperties.Name="Checks of this host" />
+            <StackPanel>
+                <Button Content="Close" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Closes LazyVM. Builds that are running carry on. (Alt+F4)" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <WrapPanel>
+                        <TextBlock Text="LazyVM" Style="{StaticResource LvTitle}" VerticalAlignment="Center" Margin="0,0,24,0" />
+                        <WrapPanel VerticalAlignment="Center">
+                            <Button Content="Refresh" Command="{Binding RefreshCommand}"
+                                    AutomationProperties.Name="Refresh the list (F5)"
+                                    local:Hint.Text="Reads every VM again (F5)" />
+                            <Button Content="Cancel refresh" Command="{Binding CancelRefreshCommand}" Margin="8,0,0,0"
+                                    Visibility="{Binding IsRefreshing, Converter={StaticResource VisibleWhenTrue}}" />
+                            <Button Content="_Checks" Command="{Binding HostChecksCommand}" Margin="8,0,0,0"
+                                    AutomationProperties.Name="Checks of this host"
+                                    local:Hint.Text="Checks that this computer is ready for LazyVM (Alt+C)" />
+                        </WrapPanel>
+                    </WrapPanel>
                     <!-- The documentation for the installed version, opened in the browser (#501). Nothing is run from a page. -->
-                    <Button Content="Help" Command="{Binding HelpCommand}" Margin="8,0,0,0"
+                    <Button Grid.Column="1" Content="Help" Command="{Binding HelpCommand}" Margin="8,0,0,0" VerticalAlignment="Center"
                             AutomationProperties.Name="Open the troubleshooting help in your browser (F1)"
-                            AutomationProperties.HelpText="Opens the troubleshooting section of the guide for the installed version of LazyVM on GitHub." />
-                </WrapPanel>
-            </WrapPanel>
+                            local:Hint.Text="Opens the guide's troubleshooting section, for the installed version, on GitHub (F1)" />
+                </Grid>
+            </StackPanel>
         </Border>
 
         <Border DockPanel.Dock="Bottom" Style="{StaticResource LvPanel}" Margin="24,0,24,24" Padding="24,16">
@@ -50,10 +65,17 @@
         </Border>
 
         <Border Style="{StaticResource LvPanel}" Margin="24">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Your virtual machines" Style="{StaticResource LvHeading}" />
-                <local:SelectableText DockPanel.Dock="Top" Text="Press Enter on a VM to open its window." Style="{StaticResource LvMutedText}" Margin="0,0,0,16" />
-                <DataGrid ItemsSource="{Binding VMs}" SelectedItem="{Binding SelectedVM}"
+            <!-- Rows rather than docking, so Tab reaches the buttons under the list after the list. -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Your virtual machines" Style="{StaticResource LvHeading}" />
+                <local:SelectableText Grid.Row="1" Text="Press Enter on a VM to open its window." Style="{StaticResource LvMutedText}" Margin="0,0,0,16" />
+                <DataGrid x:Name="List" Grid.Row="2" ItemsSource="{Binding VMs}" SelectedItem="{Binding SelectedVM}"
                           AutomationProperties.Name="Your virtual machines"
                           GotKeyboardFocus="SelectFocusedRow">
                     <DataGrid.InputBindings>
@@ -70,6 +92,7 @@
                             <DataGridTemplateColumn.CellStyle>
                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                     <Setter Property="AutomationProperties.Name" Value="{Binding NameCellText}" />
+                                    <Setter Property="local:Hint.Text" Value="Enter opens the VM's window" />
                                 </Style>
                             </DataGridTemplateColumn.CellStyle>
                             <DataGridTemplateColumn.CellTemplate>
@@ -85,6 +108,11 @@
                             <DataGridTemplateColumn.CellStyle>
                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                     <Setter Property="AutomationProperties.Name" Value="{Binding StateCellText}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding NeedsAttention}" Value="True">
+                                            <Setter Property="local:Hint.Text" Value="F8 and Shift+F8 go to the next or previous VM that needs attention" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
                                 </Style>
                             </DataGridTemplateColumn.CellStyle>
                             <DataGridTemplateColumn.CellTemplate>
@@ -106,6 +134,7 @@
                             <DataGridTextColumn.CellStyle>
                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                     <Setter Property="AutomationProperties.Name" Value="{Binding OpenFindingsText}" />
+                                    <Setter Property="local:Hint.Text" Value="Alt+S opens the VM's security findings" />
                                 </Style>
                             </DataGridTextColumn.CellStyle>
                             <DataGridTextColumn.ElementStyle>
@@ -118,6 +147,7 @@
                             <DataGridTextColumn.CellStyle>
                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                     <Setter Property="AutomationProperties.Name" Value="{Binding LastMaintenanceText}" />
+                                    <Setter Property="local:Hint.Text" Value="Alt+L opens the VM's log" />
                                 </Style>
                             </DataGridTextColumn.CellStyle>
                             <DataGridTextColumn.ElementStyle>
@@ -128,7 +158,15 @@
                         </DataGridTextColumn>
                     </DataGrid.Columns>
                 </DataGrid>
-            </DockPanel>
+                <WrapPanel Grid.Row="3" HorizontalAlignment="Right" Margin="0,16,0,0">
+                    <!-- Only while the selected VM builds: its progress window, opened again after it was closed (#498). -->
+                    <Button Content="Build progress" Command="{Binding BuildProgressCommand}"
+                            Visibility="{Binding SelectedVMIsBuilding, Converter={StaticResource VisibleWhenTrue}}"
+                            AutomationProperties.Name="{Binding SelectedVM.Name, StringFormat='Progress of the build of {0}'}" />
+                    <Button Content="Build _new VM" Command="{Binding BuildCommand}" Margin="8,0,0,0"
+                            local:Hint.Text="Opens the Build new VM window (Alt+N)" />
+                </WrapPanel>
+            </Grid>
         </Border>
     </DockPanel>
     </ScrollViewer>

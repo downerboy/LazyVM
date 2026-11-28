@@ -21,19 +21,23 @@
 
     <!-- In a window smaller than its content the page scrolls instead of squeezing the list out of sight (#558). -->
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="700">
+    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="756">
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <DockPanel>
-                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Button Content="Previous problem" Command="{Binding PreviousProblemCommand}"
-                            AutomationProperties.Name="Previous warning or error (Shift+F8)" />
-                    <Button Content="Next problem" Command="{Binding NextProblemCommand}" Margin="8,0,0,0"
-                            AutomationProperties.Name="Next warning or error (F8)" />
-                    <Button Content="Read again" Command="{Binding ReloadCommand}" Margin="8,0,0,0"
-                            AutomationProperties.Name="Read the log again (F5)" />
-                </WrapPanel>
-                <TextBlock Text="{Binding Heading}" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
-            </DockPanel>
+            <StackPanel>
+                <Button Content="Back" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Returns to the window that opened this one (Escape)" />
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Button Content="Previous problem" Command="{Binding PreviousProblemCommand}"
+                                AutomationProperties.Name="Previous warning or error (Shift+F8)" />
+                        <Button Content="Next problem" Command="{Binding NextProblemCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="Next warning or error (F8)" />
+                        <Button Content="Read again" Command="{Binding ReloadCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="Read the log again (F5)" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Heading}" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
+                </DockPanel>
+            </StackPanel>
         </Border>
 
         <Border DockPanel.Dock="Bottom" Style="{StaticResource LvPanel}" Margin="24,0,24,24" Padding="24,16">

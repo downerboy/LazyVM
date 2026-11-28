@@ -20,30 +20,34 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <DockPanel>
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <WrapPanel>
-                <StackPanel Margin="0,0,24,0">
-                    <TextBlock Text="{Binding Name}" Style="{StaticResource LvTitle}" />
-                    <TextBlock Text="{Binding State}" Style="{StaticResource LvSubtitle}" />
-                </StackPanel>
-                <WrapPanel VerticalAlignment="Center">
-                    <Button Content="Checks" Command="{Binding ChecksCommand}"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Checks of {0}'}" />
-                    <Button Content="Log" Command="{Binding LogCommand}" Margin="8,0,0,0"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Log of {0}'}" />
-                    <Button Content="_Restore..." Command="{Binding RestorePointsCommand}" Margin="8,0,0,0"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Restore points of {0}'}"
-                            AutomationProperties.HelpText="Lists the VM's restore points, to return it to one." />
-                    <Button Content="Pass_word..." Command="{Binding PasswordCommand}" Margin="8,0,0,0"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Password of {0}'}"
-                            AutomationProperties.HelpText="Shows the account LazyVM signs in to the VM with. The password stays hidden until you ask for it." />
-                    <Button Content="_Security findings..." Command="{Binding SecurityFindingsCommand}" Margin="8,0,0,0"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Security findings of {0}'}"
-                            AutomationProperties.HelpText="Lists what the VM's last nightly security scan found, and the findings approved." />
-                    <Button Content="Build progress" Command="{Binding BuildProgressCommand}" Margin="8,0,0,0"
-                            Visibility="{Binding IsBuilding, Converter={StaticResource VisibleWhenTrue}}"
-                            AutomationProperties.Name="{Binding Name, StringFormat='Progress of the build of {0}'}" />
+            <StackPanel>
+                <Button Content="Back" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Returns to the window that opened this one (Escape)" />
+                <WrapPanel>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource LvTitle}" />
+                        <TextBlock Text="{Binding State}" Style="{StaticResource LvSubtitle}" />
+                    </StackPanel>
+                    <WrapPanel VerticalAlignment="Center">
+                        <Button Content="Checks" Command="{Binding ChecksCommand}"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Checks of {0}'}" />
+                        <Button Content="Log" Command="{Binding LogCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Log of {0}'}" />
+                        <Button Content="_Restore..." Command="{Binding RestorePointsCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Restore points of {0}'}"
+                                AutomationProperties.HelpText="Lists the VM's restore points, to return it to one." />
+                        <Button Content="Pass_word..." Command="{Binding PasswordCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Password of {0}'}"
+                                AutomationProperties.HelpText="Shows the account LazyVM signs in to the VM with. The password stays hidden until you ask for it." />
+                        <Button Content="_Security findings..." Command="{Binding SecurityFindingsCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Security findings of {0}'}"
+                                AutomationProperties.HelpText="Lists what the VM's last nightly security scan found, and the findings approved." />
+                        <Button Content="Build progress" Command="{Binding BuildProgressCommand}" Margin="8,0,0,0"
+                                Visibility="{Binding IsBuilding, Converter={StaticResource VisibleWhenTrue}}"
+                                AutomationProperties.Name="{Binding Name, StringFormat='Progress of the build of {0}'}" />
+                    </WrapPanel>
                 </WrapPanel>
-            </WrapPanel>
+            </StackPanel>
         </Border>
 
         <!-- Starting a build or maintenance. While a run of the VM is going, both buttons are disabled and the note says why. -->

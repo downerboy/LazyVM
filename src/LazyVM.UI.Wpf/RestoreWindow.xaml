@@ -18,9 +18,13 @@
 
     <!-- In a window smaller than its content the page scrolls instead of squeezing the list out of sight (#558). -->
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="570">
+    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="626">
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <TextBlock Text="{Binding Name, StringFormat='Restore points of {0}'}" Style="{StaticResource LvTitle}" />
+            <StackPanel>
+                <Button Content="Back" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Returns to the window that opened this one (Escape)" />
+                <TextBlock Text="{Binding Name, StringFormat='Restore points of {0}'}" Style="{StaticResource LvTitle}" />
+            </StackPanel>
         </Border>
 
         <!-- While a run of the VM is going, or for a point without its tooling list, Restore is disabled and the note says why. -->

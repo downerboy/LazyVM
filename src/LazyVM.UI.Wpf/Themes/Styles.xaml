@@ -76,6 +76,12 @@
         </Setter>
     </Style>
 
+    <!-- Close on the main window, Back on the others: at the top left, above the title (#555). -->
+    <Style x:Key="LvLeaveButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
     <Style x:Key="LvPanel" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource LvCard}" />
         <Setter Property="BorderBrush" Value="{DynamicResource LvCardBorder}" />

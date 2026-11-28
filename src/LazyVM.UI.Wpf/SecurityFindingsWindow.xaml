@@ -19,15 +19,19 @@
 
     <!-- In a window smaller than its content the page scrolls instead of squeezing the lists out of sight (#558). -->
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="900">
+    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="956">
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <DockPanel>
-                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Button Content="Read again" Command="{Binding ReloadCommand}"
-                            AutomationProperties.Name="Read the security findings again (F5)" />
-                </WrapPanel>
-                <TextBlock Text="{Binding Name, StringFormat='Security findings of {0}'}" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
-            </DockPanel>
+            <StackPanel>
+                <Button Content="Back" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Returns to the window that opened this one (Escape)" />
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Button Content="Read again" Command="{Binding ReloadCommand}"
+                                AutomationProperties.Name="Read the security findings again (F5)" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Name, StringFormat='Security findings of {0}'}" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
+                </DockPanel>
+            </StackPanel>
         </Border>
 
         <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Text="{Binding Status}" Style="{StaticResource LvStatus}" Margin="24,0,24,24" TextWrapping="Wrap"

@@ -177,6 +177,26 @@ It asks for the account and password. Leave the password empty to have one gener
 
 ## 3. Commands
 
+### The app's keys
+
+The **LazyVM** app does the same work in windows. Each window starts with a button at its top left: **Close** on the main window, which closes the app, and **Back** on the others, which returns to the window that opened it. Rest the pointer on a button or a column of the list, or move focus to it, to see its hint; Narrator reads the hint too.
+
+In the main window:
+
+- **Alt+F4**: close the app. Builds that are running carry on.
+- **Alt+N**: Build new VM.
+- **F5**: read the list again.
+- **Alt+C**: check this computer.
+- **F1**: open the troubleshooting help.
+- **Enter**: open the chosen VM's window.
+- **F8** and **Shift+F8**: go to the next and previous VM that needs attention.
+- **Alt+S**: open the chosen VM's security findings.
+- **Alt+L**: open the chosen VM's log.
+
+In every other window, **Escape** is the same as **Back**. In a Yes or No question it answers No, and in the reason box it cancels.
+
+### The module's commands
+
 Every command has full help, with examples: `Get-Help New-LazyVM -Full`. While the host has one VM, `-Name` can be left out. With several, `-Name` is needed, and LazyVM will not guess. Pressing Tab after `-Name` offers the VMs on this host.
 
 | Command | What it does |

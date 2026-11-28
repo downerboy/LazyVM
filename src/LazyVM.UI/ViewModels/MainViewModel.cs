@@ -15,6 +15,8 @@ public sealed class MainViewModel : ViewModelBase
     private readonly RelayCommand _CancelRefreshCommand;
     private readonly RelayCommand _OpenVMCommand;
     private readonly RelayCommand _BuildProgressCommand;
+    private readonly RelayCommand _SecurityFindingsCommand;
+    private readonly RelayCommand _LogCommand;
     private CancellationTokenSource? _Refreshing;
     private VMRowViewModel? _SelectedVM;
     private string _Status = string.Empty;
@@ -36,7 +38,14 @@ public sealed class MainViewModel : ViewModelBase
         _CancelRefreshCommand = new RelayCommand(() => _Refreshing?.Cancel(), () => IsRefreshing);
         _OpenVMCommand = new RelayCommand(OpenSelectedVM, () => SelectedVM is not null);
         _BuildProgressCommand = new RelayCommand(() => tools.OpenProgress(SelectedVM!.Id, SelectedVM.Name, started: null), () => SelectedVMIsBuilding);
+        _SecurityFindingsCommand = new RelayCommand(() => tools.OpenSecurityFindings(SelectedVM!.Entry), () => SelectedVM is not null);
+        _LogCommand = new RelayCommand(() => tools.OpenLog(SelectedVM!.Id, SelectedVM.Name), () => SelectedVM is not null);
+        NextAttentionCommand = new RelayCommand(() => JumpToAttention(1));
+        PreviousAttentionCommand = new RelayCommand(() => JumpToAttention(-1));
     }
+
+    /// <summary>Raised when the selection jumps to a VM, so the window can put keyboard focus on it.</summary>
+    public event Action<VMRowViewModel>? JumpedTo;
 
     public ObservableCollection<VMRowViewModel> VMs { get; } = [];
 
@@ -48,6 +57,8 @@ public sealed class MainViewModel : ViewModelBase
             if (SetProperty(ref _SelectedVM, value))
             {
                 _OpenVMCommand.RaiseCanExecuteChanged();
+                _SecurityFindingsCommand.RaiseCanExecuteChanged();
+                _LogCommand.RaiseCanExecuteChanged();
                 SelectedVMChanged();
             }
         }
@@ -75,6 +86,24 @@ public sealed class MainViewModel : ViewModelBase
 
     /// <summary>Opens the selected VM's window, or brings it to the front when it is open (Enter, double-click).</summary>
     public RelayCommand OpenVMCommand => _OpenVMCommand;
+
+    /// <summary>Opens the selected VM's security findings (Alt+S).</summary>
+    public RelayCommand SecurityFindingsCommand => _SecurityFindingsCommand;
+
+    /// <summary>Opens the selected VM's log (Alt+L).</summary>
+    public RelayCommand LogCommand => _LogCommand;
+
+    /// <summary>Selects the next VM that needs attention, starting again at the top (F8).</summary>
+    public RelayCommand NextAttentionCommand
+    {
+        get;
+    }
+
+    /// <summary>Selects the VM that needs attention before the selected one, starting again at the bottom (Shift+F8).</summary>
+    public RelayCommand PreviousAttentionCommand
+    {
+        get;
+    }
 
     /// <summary>Opens the checks of this host (Test-LazyVM).</summary>
     public RelayCommand HostChecksCommand
@@ -220,6 +249,23 @@ public sealed class MainViewModel : ViewModelBase
                 VMs.Move(current, index);
             }
         }
+    }
+
+    /// <summary>Looks from the selected VM in the direction of <paramref name="step"/>, 1 or -1, going round the list.</summary>
+    private void JumpToAttention(int step)
+    {
+        // With no VM selected, the search starts just outside the end it leaves from.
+        var from = SelectedVM is { } selected ? VMs.IndexOf(selected) : step > 0 ? -1 : VMs.Count;
+        var found = Enumerable.Range(1, VMs.Count)
+            .Select(distance => VMs[(((from + (step * distance)) % VMs.Count) + VMs.Count) % VMs.Count])
+            .FirstOrDefault(row => row.NeedsAttention);
+        if (found is null)
+        {
+            Status = "No VM needs attention";
+            return;
+        }
+        SelectedVM = found;
+        JumpedTo?.Invoke(found);
     }
 
     private void SelectedVMChanged()

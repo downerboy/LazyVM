@@ -106,6 +106,46 @@ public sealed class WindowTrackerTests
     }
 
     [Fact]
+    public void ClosingAWindow_ReturnsToTheWindowThatOpenedIt()
+    {
+        var parent = new Page();
+        var child = new Page();
+        _Windows.Track("vm:DevBox", parent);
+        _Windows.Track("log:DevBox", child, opener: parent);
+
+        _Windows.UserCloses(child);
+
+        Assert.Same(parent, Assert.Single(_Windows.BroughtToFront));
+        Assert.Equal(0, _Windows.MainBroughtToFront);
+    }
+
+    [Fact]
+    public void ClosingAWindowWithNoOpener_ReturnsToTheMainWindow()
+    {
+        _Windows.Track("vm:DevBox", new Page());
+
+        _Windows.UserCloses(_Windows.Shown[0]);
+
+        Assert.Equal(1, _Windows.MainBroughtToFront);
+        Assert.Empty(_Windows.BroughtToFront);
+    }
+
+    [Fact]
+    public void WindowsThatCloseWithTheirOpener_ReturnOnlyToTheWindowStillOpen()
+    {
+        var top = new Page();
+        var parent = new Page();
+        _Windows.Track("build", top);
+        _Windows.Track("vm:DevBox", parent, opener: top);
+        _Windows.Track("log:DevBox", new Page(), opener: parent);
+
+        _Windows.UserCloses(parent);
+
+        Assert.Same(top, Assert.Single(_Windows.BroughtToFront));
+        Assert.Equal(0, _Windows.MainBroughtToFront);
+    }
+
+    [Fact]
     public void AWindowWithNoOpener_ClosesAlone()
     {
         var first = new Page();

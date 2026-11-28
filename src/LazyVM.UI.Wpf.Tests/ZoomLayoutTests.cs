@@ -83,6 +83,27 @@ public sealed class ZoomLayoutTests
         Assert.True(listHeight >= 150, $"The list of VMs is {listHeight:0} units high; the window should scroll instead.");
     }
 
+    /// <summary>A button at the right end of the header, or under the list, is never pushed off the side (#555).</summary>
+    [Theory]
+    [InlineData(640, 450)]
+    [InlineData(320, 225)]
+    public void MainWindow_KeepsEveryButtonInsideItsWidth(double width, double height)
+    {
+        var window = MainWindowFor(new FakeRunners());
+
+        var outside = Layout(window, new Size(width, height), root => Visuals<Button>(root)
+            .Where(button => button.Content is string && button.Visibility == Visibility.Visible)
+            .Where(button =>
+            {
+                var left = button.TranslatePoint(new Point(), root).X;
+                return button.ActualWidth < 44 || left < 0 || left + button.ActualWidth > width;
+            })
+            .Select(button => (string)button.Content)
+            .ToList());
+
+        Assert.Empty(outside);
+    }
+
     [Theory]
     [InlineData(640, 450)]
     [InlineData(320, 225)]

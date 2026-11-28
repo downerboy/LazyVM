@@ -28,6 +28,77 @@ public sealed class MainViewModelTests : IDisposable
         return new VMRun { Command = command, Status = VMRun.RUNNING, ProcessId = 9, Phase = 7 };
     }
 
+    private async Task ListAsync(params LazyVMDashboard[] entries)
+    {
+        _Runners.Dashboard.Returns(entries);
+        await _Main.RefreshAsync();
+    }
+
+    private static LazyVMDashboard Failing(string name)
+    {
+        return Sample.VM(name) with { LastMaintenanceResult = "Failed" };
+    }
+
+    [Theory]
+    [InlineData(null, "Bravo")]
+    [InlineData("Bravo", "Delta")]
+    [InlineData("Delta", "Bravo")]
+    [InlineData("Charlie", "Delta")]
+    public async Task NextAttention_SelectsTheNextVMThatNeedsAttention_AndAsksForFocus(string? from, string to)
+    {
+        await ListAsync(Sample.VM("Alpha"), Failing("Bravo"), Sample.VM("Charlie"), Failing("Delta"));
+        _Main.SelectedVM = _Main.VMs.FirstOrDefault(row => row.Name == from);
+        var focused = new List<string>();
+        _Main.JumpedTo += row => focused.Add(row.Name);
+
+        _Main.NextAttentionCommand.Execute(null);
+
+        Assert.Equal(to, _Main.SelectedVM?.Name);
+        Assert.Equal([to], focused);
+    }
+
+    [Theory]
+    [InlineData(null, "Delta")]
+    [InlineData("Delta", "Bravo")]
+    [InlineData("Bravo", "Delta")]
+    [InlineData("Charlie", "Bravo")]
+    public async Task PreviousAttention_SelectsTheVMThatNeedsAttentionBefore(string? from, string to)
+    {
+        await ListAsync(Sample.VM("Alpha"), Failing("Bravo"), Sample.VM("Charlie"), Failing("Delta"));
+        _Main.SelectedVM = _Main.VMs.FirstOrDefault(row => row.Name == from);
+
+        _Main.PreviousAttentionCommand.Execute(null);
+
+        Assert.Equal(to, _Main.SelectedVM?.Name);
+    }
+
+    [Fact]
+    public async Task NextAttention_WithNothingNeedingAttention_SaysSo_AndKeepsTheSelection()
+    {
+        await ListAsync(Sample.VM("Alpha"));
+        _Main.SelectedVM = _Main.VMs[0];
+
+        _Main.NextAttentionCommand.Execute(null);
+
+        Assert.Same(_Main.VMs[0], _Main.SelectedVM);
+        Assert.Equal("No VM needs attention", _Main.Status);
+    }
+
+    [Fact]
+    public async Task SecurityFindingsAndLog_NeedASelectedVM_AndOpenItsWindows()
+    {
+        await ListAsync(Sample.VM("Alpha"));
+        Assert.False(_Main.SecurityFindingsCommand.CanExecute(null));
+        Assert.False(_Main.LogCommand.CanExecute(null));
+        _Main.SelectedVM = _Main.VMs[0];
+
+        _Main.SecurityFindingsCommand.Execute(null);
+        _Main.LogCommand.Execute(null);
+
+        Assert.Equal("Alpha", Assert.Single(_Tools.Windows.Shown.OfType<SecurityFindingsViewModel>()).Name);
+        Assert.Equal("Alpha", Assert.Single(_Tools.Windows.Shown.OfType<LogViewModel>()).VMName);
+    }
+
     [Theory]
     [InlineData(HelpTopic.Guide, "the guide")]
     [InlineData(HelpTopic.Troubleshooting, "the troubleshooting section of the guide")]

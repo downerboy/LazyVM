@@ -7,6 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- A placeholder until the icon image is chosen (#555). Windows without an icon of their own show it too. -->
+    <ApplicationIcon>LazyVM.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
