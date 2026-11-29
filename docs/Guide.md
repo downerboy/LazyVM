@@ -181,6 +181,8 @@ It asks for the account and password. Leave the password empty to have one gener
 
 The **LazyVM** app does the same work in windows. Each window starts with a button at its top left: **Close** on the main window, which closes the app, and **Back** on the others, which returns to the window that opened it. Rest the pointer on a button or a column of the list, or move focus to it, to see its hint; Narrator reads the hint too.
 
+In a small window, or at high zoom, the main window's list shows one column instead of four, so words are not broken. Each VM's cell then lists its name, state, open findings and last maintenance, one under the other.
+
 In the main window:
 
 - **Alt+F4**: close the app. Builds that are running carry on.

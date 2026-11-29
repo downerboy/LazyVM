@@ -194,6 +194,24 @@ public sealed class VMRowViewModelTests : IDisposable
             }).StateCellText);
     }
 
+    /// <summary>The one cell of a narrow list says every value, each with what it is (#574).</summary>
+    [Fact]
+    public void CompactCell_ReadsEveryValueWithItsLabel()
+    {
+        var row = new VMRowViewModel(Sample.VM("TestBox", "Off") with
+        {
+            LastMaintenanceResult = "Failed (0x1)",
+            LastMaintenance = null,
+            OpenFindings = null,
+            Problems = ["Disks: access denied"],
+        });
+
+        Assert.Equal(
+            "TestBox, could not read: Disks: access denied, state: off, needs attention: last maintenance failed, "
+                + "open findings: not scanned yet, last maintenance: failed (0x1)",
+            row.CompactCellText);
+    }
+
     [Fact]
     public void Update_TellsTheViewEverythingChanged()
     {
