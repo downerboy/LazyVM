@@ -41,12 +41,12 @@
                            AutomationProperties.Name="{Binding Status}" local:LiveRegion.Announce="True" />
                 <!-- How far the build has got: the phases done, of all of them (#499). -->
                 <ProgressBar Style="{StaticResource LvPhaseBar}" Maximum="{Binding PhaseCount, Mode=OneWay}" Value="{Binding PhasesDone, Mode=OneWay}"
-                             AutomationProperties.Name="{Binding PhasesDoneText}"
+                             AutomationProperties.Name="{Binding PhasesDoneText, TargetNullValue=''}"
                              Visibility="{Binding HasPhases, Converter={StaticResource VisibleWhenTrue}}" />
                 <ProgressBar Style="{StaticResource LvWorkingBar}" />
                 <TextBlock Text="{Binding Advice}" TextWrapping="Wrap" Margin="0,8,0,0"
                            Visibility="{Binding HasAdvice, Converter={StaticResource VisibleWhenTrue}}"
-                           AutomationProperties.Name="{Binding Advice}" local:LiveRegion.Announce="True" />
+                           AutomationProperties.Name="{Binding Advice, TargetNullValue=''}" local:LiveRegion.Announce="True" />
                 <!-- Only after a build that stopped, failed or ended unexpectedly: a new build from the phase it was in. -->
                 <Button Content="{Binding CarryOnText}" Command="{Binding CarryOnCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"
                         Visibility="{Binding CanCarryOn, Converter={StaticResource VisibleWhenTrue}}"
