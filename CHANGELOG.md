@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.49.0](https://github.com/downerboy/LazyVM/compare/v6.48.0...v6.49.0) (2026-11-29)
+
+
+### Features
+
+* **gui:** Close and Back buttons, moved buttons, shortcuts, hints and an app icon ([#573](https://github.com/downerboy/LazyVM/issues/573)) ([56d20cd](https://github.com/downerboy/LazyVM/commit/56d20cdc932e6bae72842156855e72cb1f710c92))
+
 ## [6.48.0](https://github.com/downerboy/LazyVM/compare/v6.47.1...v6.48.0) (2026-11-27)
 
 
