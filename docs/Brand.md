@@ -137,7 +137,7 @@ The accent and button styles are unchanged. The command box becomes `#0A1628` wi
 
 The focus outline is yellow (`--lv-accent`, `#FFD75E`) in the dark theme: navy is too faint on the dark page to see.
 
-In the app, an item inside a list (a grid cell or a list item) draws its focus outline on its own edge, not 2px outside, because the list would cut it off. In High Contrast the selection uses the system Highlight and HighlightText colors.
+In the app, the focus outline has two 3px rings outside the control: the focus color (`LvFocus`) around its opposite (`LvFocusContrast`), so one of them stands out on any background, including the navy header bar and a selected row. Light: navy around yellow. Dark: yellow around navy. High Contrast: the system WindowText color around the Window color. An item inside a list (a grid cell or a list item) draws both rings on its own edge, not outside it, because the list would cut them off. In High Contrast the selection uses the system Highlight and HighlightText colors.
 
 ## 9. Console (PowerShell) theme
 

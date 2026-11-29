@@ -3,6 +3,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <SolidColorBrush x:Key="LvNavy" Color="{x:Static SystemColors.WindowTextColor}" />
     <SolidColorBrush x:Key="LvFocus" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="LvFocusContrast" Color="{x:Static SystemColors.WindowColor}" />
     <SolidColorBrush x:Key="LvInk" Color="{x:Static SystemColors.WindowTextColor}" />
     <SolidColorBrush x:Key="LvInkMuted" Color="{x:Static SystemColors.WindowTextColor}" />
     <SolidColorBrush x:Key="LvPage" Color="{x:Static SystemColors.WindowColor}" />

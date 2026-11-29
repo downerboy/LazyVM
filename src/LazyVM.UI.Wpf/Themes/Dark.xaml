@@ -4,6 +4,8 @@
     <SolidColorBrush x:Key="LvNavy" Color="#0B2E59" />
     <!-- Navy is too faint on the dark page for the focus outline; it uses the yellow of the buttons. -->
     <SolidColorBrush x:Key="LvFocus" Color="#FFD75E" />
+    <!-- The focus outline's inner ring. -->
+    <SolidColorBrush x:Key="LvFocusContrast" Color="#0B2E59" />
     <SolidColorBrush x:Key="LvInk" Color="#E6EDF5" />
     <SolidColorBrush x:Key="LvInkMuted" Color="#A9B8CC" />
     <SolidColorBrush x:Key="LvPage" Color="#0A1628" />
