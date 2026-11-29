@@ -124,9 +124,10 @@ Nothing cut off or overlapping, and no horizontal scrolling in a list.
     Alt+N, Alt+S, Alt+L, F5, F8, Shift+F8 and Enter worked; Escape and Back
     returned to the opening window; Escape left the main window open, and its
     Close button closed it with other windows open. In a small main window Tab
-    scrolled Build new VM into view. F8 was tried with no VM needing
-    attention. F1, and the build progress, restore, recovery keys, password
-    and log windows' hints, were not checked, nor were the light and High
+    scrolled Build new VM into view. There the
+    list's cells broke words in the middle (#574). F8 was tried with no VM
+    needing attention. F1, and the build progress, restore, recovery keys,
+    password and log windows' hints, were not checked, nor were the light and High, were not checked, nor were the light and High
     Contrast themes. Not yet checked with Narrator itself.
 
 ### High Contrast
