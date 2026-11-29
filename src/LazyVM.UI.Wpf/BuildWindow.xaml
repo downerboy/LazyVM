@@ -21,7 +21,11 @@
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
     <DockPanel MinHeight="{Binding ViewportHeight, ElementName=Page}">
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <TextBlock Text="Build new VM" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
+            <StackPanel>
+                <Button Content="Back" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Returns to the window that opened this one (Escape)" />
+                <TextBlock Text="Build new VM" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
+            </StackPanel>
         </Border>
 
         <Border DockPanel.Dock="Bottom" Style="{StaticResource LvPanel}" Margin="24,0,24,24" Padding="24,16">
@@ -32,7 +36,6 @@
                 <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
                     <Button Content="_Build" Command="{Binding BuildCommand}" IsDefault="True"
                             AutomationProperties.Name="Build the VM" />
-                    <Button Content="Close" Command="Close" Margin="8,0,0,0" />
                 </WrapPanel>
                 <ProgressBar DockPanel.Dock="Bottom" Style="{StaticResource LvWorkingBar}" />
                 <TextBlock Text="{Binding Status}" Style="{StaticResource LvStatus}" VerticalAlignment="Center" Margin="0,0,16,0"

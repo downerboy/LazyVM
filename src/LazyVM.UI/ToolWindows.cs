@@ -85,7 +85,7 @@ public class ToolWindows(
     /// </summary>
     public SecurityFindingsViewModel OpenSecurityFindings(LazyVMDashboard entry, ViewModelBase? opener = null)
     {
-        var key = "security-findings:" + entry.Name;
+        var key = SecurityFindingsKey(entry.Name);
         if (windows.Activate<SecurityFindingsViewModel>(key) is { } open)
         {
             return open;
@@ -160,12 +160,16 @@ public class ToolWindows(
         _ = viewModel.LoadAsync();
     }
 
-    /// <summary>Shows what a refresh read in the VM windows that are open.</summary>
+    /// <summary>
+    /// Shows what a refresh read in the VM windows that are open, and in the
+    /// Security findings windows, which the list of VMs opens too.
+    /// </summary>
     public void UpdateVMs(IEnumerable<LazyVMDashboard> entries)
     {
         foreach (var entry in entries)
         {
             windows.Find<VMViewModel>(VMKey(entry.Name))?.Update(entry);
+            _ = windows.Find<SecurityFindingsViewModel>(SecurityFindingsKey(entry.Name))?.Update(entry);
         }
     }
 
@@ -197,6 +201,11 @@ public class ToolWindows(
     private static string ChecksKey(string? vmName)
     {
         return "checks:" + (vmName ?? string.Empty);
+    }
+
+    private static string SecurityFindingsKey(string vmName)
+    {
+        return "security-findings:" + vmName;
     }
 
     private static string VMKey(string vmName)

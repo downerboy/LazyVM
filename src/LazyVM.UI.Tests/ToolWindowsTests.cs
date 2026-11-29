@@ -243,6 +243,20 @@ public sealed class ToolWindowsTests
     }
 
     [Fact]
+    public void ARefresh_ReadsTheFindingsAgain_InAFindingsWindowOpenedFromTheList()
+    {
+        _Runners.SecurityFindings.ReturnsSecurityFindings();
+        _Runners.SecurityFindings.ReturnsSecurityApprovals();
+        _Runners.SecurityFindings.ReturnsSecurityFindings();
+        _Runners.SecurityFindings.ReturnsSecurityApprovals();
+        _Tools.OpenSecurityFindings(Sample.VM("Alpha"));
+
+        _Tools.UpdateVMs([Sample.VM("Alpha") with { LastSecurityScan = new DateTime(2026, 11, 13, 2, 0, 0) }]);
+
+        Assert.Equal(2, _Runners.SecurityFindings.SecurityFindingCalls.Count);
+    }
+
+    [Fact]
     public void ABuildThatEnds_IsReported_SoTheListIsReadAgain()
     {
         var ended = 0;

@@ -18,16 +18,20 @@
 
     <!-- In a window smaller than its content the page scrolls instead of squeezing the list out of sight (#558). -->
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="700">
+    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="756">
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <DockPanel>
-                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Button Content="Cancel build" Command="{Binding CancelCommand}"
-                            AutomationProperties.Name="{Binding VMName, StringFormat='Cancel the build of {0}'}"
-                            AutomationProperties.HelpText="Stops the build at its next safe point. An install already started inside the VM finishes by itself." />
-                </WrapPanel>
-                <TextBlock Text="{Binding Heading}" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
-            </DockPanel>
+            <StackPanel>
+                <Button Content="Back" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Closes this window only. The build carries on. (Escape)" />
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Button Content="Cancel build" Command="{Binding CancelCommand}"
+                                AutomationProperties.Name="{Binding VMName, StringFormat='Cancel the build of {0}'}"
+                                AutomationProperties.HelpText="Stops the build at its next safe point. An install already started inside the VM finishes by itself." />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Heading}" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
+                </DockPanel>
+            </StackPanel>
         </Border>
 
         <Border DockPanel.Dock="Bottom" Style="{StaticResource LvPanel}" Margin="24,0,24,24" Padding="24,16">
@@ -48,14 +52,9 @@
                         Visibility="{Binding CanCarryOn, Converter={StaticResource VisibleWhenTrue}}"
                         AutomationProperties.Name="{Binding CarryOnText}"
                         AutomationProperties.HelpText="Starts the build again from this phase, in a new progress window, skipping the phases before it and work already done: the VM, its disks and what is installed are kept. Let any install still running inside the VM finish first." />
-                <!-- Close, and while the build runs, that closing does not stop it and where to open this window again (#498). -->
-                <DockPanel Margin="0,12,0,0">
-                    <Button DockPanel.Dock="Right" Content="Close" Command="Close" VerticalAlignment="Bottom" Margin="16,0,0,0"
-                            AutomationProperties.Name="Close this window"
-                            AutomationProperties.HelpText="Closes this window only. The build carries on." />
-                    <local:SelectableText Text="{Binding ReturnText, Mode=OneWay}" Style="{StaticResource LvMutedText}" VerticalAlignment="Center"
-                               Visibility="{Binding HasReturnText, Converter={StaticResource VisibleWhenTrue}}" />
-                </DockPanel>
+                <!-- While the build runs: closing this window does not stop it, and where to open it again (#498). -->
+                <local:SelectableText Text="{Binding ReturnText, Mode=OneWay}" Style="{StaticResource LvMutedText}" Margin="0,12,0,0"
+                           Visibility="{Binding HasReturnText, Converter={StaticResource VisibleWhenTrue}}" />
             </StackPanel>
         </Border>
 

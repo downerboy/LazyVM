@@ -37,6 +37,15 @@ public sealed class WpfWindowTracker : WindowTracker
         WindowOf(viewModel).BringToFront();
     }
 
+    protected override void BringMainToFront()
+    {
+        // When the app is closing, the main window is gone or going.
+        if (Application.Current.MainWindow is { IsLoaded: true } main)
+        {
+            main.BringToFront();
+        }
+    }
+
     protected override void CloseWindow(ViewModelBase viewModel)
     {
         WindowOf(viewModel).Close();

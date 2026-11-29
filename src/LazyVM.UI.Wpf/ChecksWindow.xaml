@@ -19,17 +19,21 @@
 
     <!-- In a window smaller than its content the page scrolls instead of squeezing the list out of sight (#558). -->
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="660">
+    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="716">
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <DockPanel>
-                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Button Content="Check again" Command="{Binding RunCommand}"
-                            AutomationProperties.Name="Check again (F5)" />
-                    <Button Content="Cancel checks" Command="{Binding CancelCommand}" Margin="8,0,0,0"
-                            Visibility="{Binding IsRunning, Converter={StaticResource VisibleWhenTrue}}" />
-                </WrapPanel>
-                <TextBlock Text="{Binding Heading}" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
-            </DockPanel>
+            <StackPanel>
+                <Button Content="Back" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Returns to the window that opened this one (Escape)" />
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Button Content="Check again" Command="{Binding RunCommand}"
+                                AutomationProperties.Name="Check again (F5)" />
+                        <Button Content="Cancel checks" Command="{Binding CancelCommand}" Margin="8,0,0,0"
+                                Visibility="{Binding IsRunning, Converter={StaticResource VisibleWhenTrue}}" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Heading}" Style="{StaticResource LvTitle}" VerticalAlignment="Center" />
+                </DockPanel>
+            </StackPanel>
         </Border>
 
         <Border DockPanel.Dock="Bottom" Style="{StaticResource LvPanel}" Margin="24,0,24,24" Padding="24,16">

@@ -18,9 +18,13 @@
 
     <!-- In a window smaller than its content the page scrolls instead of squeezing the list out of sight (#558). -->
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="640">
+    <DockPanel Height="{Binding ViewportHeight, ElementName=Page}" MinHeight="696">
         <Border DockPanel.Dock="Top" Style="{StaticResource LvHeaderBar}">
-            <TextBlock Text="{Binding Name, StringFormat='Recovery keys of {0}'}" Style="{StaticResource LvTitle}" />
+            <StackPanel>
+                <Button Content="Back" Command="Close" Style="{StaticResource LvLeaveButton}"
+                        local:Hint.Text="Returns to the window that opened this one (Escape)" />
+                <TextBlock Text="{Binding Name, StringFormat='Recovery keys of {0}'}" Style="{StaticResource LvTitle}" />
+            </StackPanel>
         </Border>
 
         <!-- Exporting. With no key stored, Export is disabled and the note says why. Each warning the module gives is text of its own, so Narrator reads it. -->
