@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.49.1](https://github.com/downerboy/LazyVM/compare/v6.49.0...v6.49.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **gui:** focus outline can be seen on the header bar and on selected rows ([#576](https://github.com/downerboy/LazyVM/issues/576)) ([2d09c93](https://github.com/downerboy/LazyVM/commit/2d09c93f03b8be698325fbb128d9d8b44ade6c61))
+
 ## [6.49.0](https://github.com/downerboy/LazyVM/compare/v6.48.0...v6.49.0) (2026-11-29)
 
 
