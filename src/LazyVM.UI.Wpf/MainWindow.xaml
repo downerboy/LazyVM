@@ -12,6 +12,18 @@
     <Window.CommandBindings>
         <CommandBinding Command="Close" Executed="CloseWindow" />
     </Window.CommandBindings>
+    <Window.Resources>
+        <!-- "Needs attention", in the State cell of a wide list and the one cell of a narrow one. -->
+        <DataTemplate x:Key="AttentionBadge" DataType="{x:Type vm:VMRowViewModel}">
+            <Border Style="{StaticResource LvAttentionBadge}"
+                    Visibility="{Binding NeedsAttention, Converter={StaticResource VisibleWhenTrue}}">
+                <TextBlock Foreground="{DynamicResource LvOnSev}" TextWrapping="Wrap"
+                           AutomationProperties.Name="{Binding AttentionText}">
+                    <Run Text="&#x25C6;" /> <Run Text="{Binding AttentionText, Mode=OneWay}" />
+                </TextBlock>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
     <!-- No Escape here, so it cannot close the app by accident; Alt+F4 does. -->
     <Window.InputBindings>
         <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
@@ -77,7 +89,8 @@
                 <local:SelectableText Grid.Row="1" Text="Press Enter on a VM to open its window." Style="{StaticResource LvMutedText}" Margin="0,0,0,16" />
                 <DataGrid x:Name="List" Grid.Row="2" ItemsSource="{Binding VMs}" SelectedItem="{Binding SelectedVM}"
                           AutomationProperties.Name="Your virtual machines"
-                          GotKeyboardFocus="SelectFocusedRow">
+                          GotKeyboardFocus="SelectFocusedRow" SizeChanged="FitColumns"
+                          VirtualizingPanel.ScrollUnit="Pixel" CopyingRowClipboardContent="CopyAllValues">
                     <DataGrid.InputBindings>
                         <KeyBinding Key="Enter" Command="{Binding OpenVMCommand}" />
                         <MouseBinding Gesture="LeftDoubleClick" Command="{Binding OpenVMCommand}" />
@@ -104,7 +117,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="State" Width="*" ClipboardContentBinding="{Binding StateCellText}">
+                        <DataGridTemplateColumn x:Name="StateColumn" Header="State" Width="*" ClipboardContentBinding="{Binding StateCellText}">
                             <DataGridTemplateColumn.CellStyle>
                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                     <Setter Property="AutomationProperties.Name" Value="{Binding StateCellText}" />
@@ -119,13 +132,8 @@
                                 <DataTemplate DataType="vm:VMRowViewModel">
                                     <StackPanel>
                                         <TextBlock Text="{Binding State}" TextWrapping="Wrap" />
-                                        <Border Style="{StaticResource LvAttentionBadge}"
-                                                Visibility="{Binding NeedsAttention, Converter={StaticResource VisibleWhenTrue}}">
-                                            <TextBlock Foreground="{DynamicResource LvOnSev}" TextWrapping="Wrap"
-                                                       AutomationProperties.Name="{Binding AttentionText}">
-                                                <Run Text="&#x25C6;" /> <Run Text="{Binding AttentionText, Mode=OneWay}" />
-                                            </TextBlock>
-                                        </Border>
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AttentionBadge}"
+                                                        Focusable="False" />
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -156,6 +164,34 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
+                        <!-- Instead of the four above in a narrow list, where they would break words (#574). -->
+                        <DataGridTemplateColumn x:Name="CompactColumn" Header="VM" Width="*" Visibility="Collapsed"
+                                                ClipboardContentBinding="{Binding NameCellText}">
+                            <DataGridTemplateColumn.CellStyle>
+                                <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding CompactCellText}" />
+                                    <Setter Property="local:Hint.Text" Value="Enter opens the VM's window. Alt+S opens its security findings and Alt+L its log." />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding NeedsAttention}" Value="True">
+                                            <Setter Property="local:Hint.Text" Value="Enter opens the VM's window. Alt+S opens its security findings and Alt+L its log. F8 and Shift+F8 go to the next or previous VM that needs attention." />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGridTemplateColumn.CellStyle>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="vm:VMRowViewModel">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding ProblemText, TargetNullValue=''}" Style="{StaticResource LvOptionalText}" />
+                                        <TextBlock Text="{Binding State, StringFormat='State: {0}'}" TextWrapping="Wrap" />
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AttentionBadge}"
+                                                        Focusable="False" />
+                                        <TextBlock Text="{Binding OpenFindingsText, StringFormat='Open findings: {0}'}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding LastMaintenanceText, StringFormat='Last maintenance: {0}'}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
                 <WrapPanel Grid.Row="3" HorizontalAlignment="Right" Margin="0,16,0,0">

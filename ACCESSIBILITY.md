@@ -138,6 +138,19 @@ Nothing cut off or overlapping, and no horizontal scrolling in a list.
     buttons, on a selected cell and on a row of the host checks; Tab went in
     the same order; in a small main window Tab scrolled the focused cell into
     view. High Contrast and Narrator itself were not checked.
+  * 2026-11-29 (#574): in a small main window the list's cells broke words, and
+    its headings were cut off. A list under 600 units wide now shows one column,
+    which stacks each VM's values, and headings wrap between words, so words
+    stay whole with no sideways scrolling (`NarrowListTests`). Checked in the
+    app in the dark theme at 300% on a 3840 by 2160 screen, with UI Automation
+    and screenshots, with one VM: words were whole at 1100 and 960 pixels wide;
+    Tab went in order; focus stayed on the VM's row when the window was widened
+    and narrowed; Ctrl+C copied the same four values at both widths; Enter
+    opened the VM's window and Escape returned to the row. F8 was checked in
+    the tests only, since no VM needed attention. A row taller than the list
+    scrolls with the mouse or scroll bar; the keyboard may not reach all of it
+    (#579). The light and High Contrast themes and Narrator itself were not
+    checked.
 
 ### High Contrast
 

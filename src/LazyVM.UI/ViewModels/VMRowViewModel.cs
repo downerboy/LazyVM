@@ -53,6 +53,11 @@ public sealed class VMRowViewModel(LazyVMDashboard entry) : ViewModelBase
     /// <summary>The State cell for a screen reader: the state, and what needs attention.</summary>
     public string StateCellText => AttentionText is { } attention ? $"{State}, {DashboardText.InSentence(attention)}" : State;
 
+    /// <summary>The one cell of a narrow list for a screen reader: every value, each with what it is (#574).</summary>
+    public string CompactCellText =>
+        $"{NameCellText}, state: {DashboardText.InSentence(StateCellText)}, open findings: {DashboardText.InSentence(OpenFindingsText)}, "
+            + $"last maintenance: {DashboardText.InSentence(LastMaintenanceText)}";
+
     /// <summary>The row as one sentence for a screen reader.</summary>
     public string AutomationName
     {
