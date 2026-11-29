@@ -14,6 +14,8 @@ public sealed class AccessibilityXamlTests
 
     private static readonly string[] _NAME_NEEDED = ["TextBox", "PasswordBox", "ComboBox", "ListBox", "ListView", "DataGrid", "CheckBox", "RadioButton"];
 
+    private static readonly string[] _FOCUS_RINGS = ["LvFocus", "LvFocusContrast"];
+
     private static string WpfFolder
     {
         get
@@ -167,6 +169,56 @@ public sealed class AccessibilityXamlTests
     public void EveryTheme_DefinesTheSameTokensAsLight(string theme)
     {
         Assert.Equal(BrushKeys("Light.xaml"), BrushKeys(theme));
+    }
+
+    /// <summary>
+    /// The focus outline has two rings, so one of them stands out on every
+    /// background it can land on, such as the header bar or a selected row:
+    /// at least 3 to 1 (WCAG 1.4.11, #572). High Contrast takes the system colors.
+    /// </summary>
+    [Theory]
+    [InlineData("Light.xaml")]
+    [InlineData("Dark.xaml")]
+    public void FocusOutline_StandsOutOnEveryBackground(string theme)
+    {
+        var colors = Load(Path.Combine("Themes", theme)).Descendants(_Presentation + "SolidColorBrush")
+            .ToDictionary(b => (string)b.Attribute(_Xaml + "Key")!, b => (string)b.Attribute("Color")!);
+        var rings = _FOCUS_RINGS.Where(colors.ContainsKey).Select(key => Luminance(colors[key])).ToList();
+        string[] backgrounds = ["LvPage", "LvCard", "LvTint", "LvHeader", "LvSelection"];
+
+        var faint = backgrounds
+            .Where(background => !rings.Any(ring => Contrast(ring, Luminance(colors[background])) >= 3))
+            .ToList();
+
+        Assert.Empty(faint);
+    }
+
+    /// <summary>Both the outline around a control and the one on a list item's edge draw both rings (#572).</summary>
+    [Theory]
+    [InlineData("LvFocusVisual")]
+    [InlineData("LvItemFocusVisual")]
+    public void FocusOutline_DrawsBothRings(string style)
+    {
+        var strokes = Load(Path.Combine("Themes", "Styles.xaml")).Descendants(_Presentation + "Style")
+            .Single(s => (string?)s.Attribute(_Xaml + "Key") == style)
+            .Descendants(_Presentation + "Rectangle")
+            .Select(r => (string?)r.Attribute("Stroke"))
+            .ToList();
+
+        Assert.All(_FOCUS_RINGS, ring => Assert.Contains($"{{DynamicResource {ring}}}", strokes));
+    }
+
+    private static double Contrast(double first, double second) =>
+        (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
+
+    /// <summary>The relative luminance of a color written as #RRGGBB, as WCAG defines it.</summary>
+    private static double Luminance(string color)
+    {
+        var channels = Convert.FromHexString(color[1..])
+            .Select(value => value / 255.0)
+            .Select(value => value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4))
+            .ToArray();
+        return (0.2126 * channels[0]) + (0.7152 * channels[1]) + (0.0722 * channels[2]);
     }
 
     [Fact]

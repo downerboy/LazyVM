@@ -134,7 +134,7 @@ Mapped from the [brand spec](Brand.md); that document stays the source for value
 - **Tokens**: the `--lv-*` colors become a XAML `ResourceDictionary` (`Light.xaml`, `Dark.xaml`) with the same names, for example `LvNavy`. Brushes come from those only.
 - **Theme**: follows the Windows light/dark setting. High Contrast uses system colors and drops the custom colors.
 - **Severity and status**: the same icon and word as the brand (▲ High, ◆ Medium, ● Low, ■ Info). Never color alone.
-- **Buttons**: one style: yellow, 2px navy border, minimum 44×44 px, 3px navy focus outline with 2px offset.
+- **Buttons**: one style: yellow, 2px navy border, minimum 44×44 px, a focus outline of two 3px rings, navy around yellow (#572; [brand](Brand.md) section 8).
 - **Type**: Segoe UI body, Cascadia Mono for commands, sentence case.
 - **Grid**: alternate rows use the tint color. Row height holds at large text sizes.
 - **Scaling**: WPF does not follow the Windows text-size setting on its own. The window honors it, and Ctrl+plus/minus/0 zoom the content from 100% to 400% with no sideways scrolling at 400%.

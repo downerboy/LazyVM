@@ -129,6 +129,15 @@ Nothing cut off or overlapping, and no horizontal scrolling in a list.
     build progress, restore, recovery keys, password and log windows' hints,
     were not checked, nor were the light and High Contrast themes. Not yet
     checked with Narrator itself.
+  * 2026-11-28 (#572): in the light theme the focus outline could not be seen
+    on the header bar's buttons, or on the list's selected cell: both were the
+    outline's own navy. The outline now has two rings, navy and yellow, so one
+    stands out on every background (`AccessibilityXamlTests`, at least 3 to 1).
+    Checked in the app in the light and dark themes at 300% on a 3840 by 2160
+    screen, with UI Automation and screenshots: the outline showed on header
+    buttons, on a selected cell and on a row of the host checks; Tab went in
+    the same order; in a small main window Tab scrolled the focused cell into
+    view. High Contrast and Narrator itself were not checked.
 
 ### High Contrast
 

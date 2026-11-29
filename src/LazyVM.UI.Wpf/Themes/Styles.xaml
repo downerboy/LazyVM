@@ -27,12 +27,18 @@
         <Setter Property="Height" Value="620" />
     </Style>
 
-    <!-- 3px focus outline, 2px outside the control: navy, yellow in the dark theme. Never removed. -->
+    <!--
+      The focus outline, outside the control, in two 3px rings: LvFocus (navy, yellow in the dark theme)
+      around LvFocusContrast (the other of the two), so one stands out even on the header bar (#572). Never removed.
+    -->
     <Style x:Key="LvFocusVisual">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Rectangle Margin="-5" Stroke="{DynamicResource LvFocus}" StrokeThickness="3" SnapsToDevicePixels="True" />
+                    <Grid>
+                        <Rectangle Margin="-6" Stroke="{DynamicResource LvFocus}" StrokeThickness="3" SnapsToDevicePixels="True" />
+                        <Rectangle Margin="-3" Stroke="{DynamicResource LvFocusContrast}" StrokeThickness="3" SnapsToDevicePixels="True" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -207,12 +213,18 @@
         <Setter Property="Padding" Value="12,8" />
     </Style>
 
-    <!-- The focus outline for an item inside a list: drawn on the item's edge, because the list would cut off one outside it. -->
+    <!--
+      The focus outline for an item inside a list: drawn on the item's edge, because the list would cut off one outside it.
+      The same two rings, so one stands out on the selected row too (#572).
+    -->
     <Style x:Key="LvItemFocusVisual">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Rectangle Stroke="{DynamicResource LvFocus}" StrokeThickness="3" SnapsToDevicePixels="True" />
+                    <Grid>
+                        <Rectangle Stroke="{DynamicResource LvFocus}" StrokeThickness="3" SnapsToDevicePixels="True" />
+                        <Rectangle Margin="3" Stroke="{DynamicResource LvFocusContrast}" StrokeThickness="3" SnapsToDevicePixels="True" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
