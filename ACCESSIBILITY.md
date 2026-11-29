@@ -146,8 +146,9 @@ Nothing cut off or overlapping, and no horizontal scrolling in a list.
     and screenshots, with one VM: words were whole at 1100 and 960 pixels wide;
     Tab went in order; focus stayed on the VM's row when the window was widened
     and narrowed; Ctrl+C copied the same four values at both widths; Enter
-    opened the VM's window and Escape returned to the row. F8 was checked in
-    the tests only, since no VM needed attention. A row taller than the list
+    opened the VM's window and Escape returned to the row. F8 was not pressed, since no
+    VM needed attention: the tests check that it targets the column shown, and
+    resizing, which uses the same focusing code, moved focus correctly. A row taller than the list
     scrolls with the mouse or scroll bar; the keyboard may not reach all of it
     (#579). The light and High Contrast themes and Narrator itself were not
     checked.
