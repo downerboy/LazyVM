@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.49.2](https://github.com/downerboy/LazyVM/compare/v6.49.1...v6.49.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **gui:** list cells keep words whole in a narrow main window ([#580](https://github.com/downerboy/LazyVM/issues/580)) ([5749314](https://github.com/downerboy/LazyVM/commit/57493140979b5e36b2ef4bff2e274c4b60dc4dcc))
+
 ## [6.49.1](https://github.com/downerboy/LazyVM/compare/v6.49.0...v6.49.1) (2026-11-29)
 
 
