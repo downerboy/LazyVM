@@ -170,7 +170,7 @@
         <Setter Property="Background" Value="{DynamicResource LvTint}" />
         <Setter Property="BorderBrush" Value="{DynamicResource LvCardBorder}" />
         <Setter Property="Focusable" Value="False" />
-        <Setter Property="AutomationProperties.Name" Value="{Binding WorkingText}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding WorkingText, TargetNullValue=''}" />
         <Setter Property="Visibility" Value="Collapsed" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsWorking}" Value="True">
