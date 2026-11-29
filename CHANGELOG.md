@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.49.3](https://github.com/downerboy/LazyVM/compare/v6.49.2...v6.49.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **gui:** binding errors for null screen-reader names ([#582](https://github.com/downerboy/LazyVM/issues/582)) ([cba9f0e](https://github.com/downerboy/LazyVM/commit/cba9f0eabd3eeeedebd4d44656c7222be808633a))
+
 ## [6.49.2](https://github.com/downerboy/LazyVM/compare/v6.49.1...v6.49.2) (2026-11-29)
 
 
