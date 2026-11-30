@@ -1,7 +1,6 @@
 using LazyVM.UI.ViewModels;
 
 using System.Windows;
-using System.Windows.Threading;
 
 namespace LazyVM.UI.Wpf.Tests;
 
@@ -35,26 +34,36 @@ public sealed class WindowExtensionsTests
     [Theory]
     [InlineData(WindowState.Normal)]
     [InlineData(WindowState.Maximized)]
-    public void BringToFront_OfAMinimizedWindow_RestoresItAsItWas(WindowState before)
+    public async Task BringToFront_OfAMinimizedWindow_RestoresItAsItWas(WindowState before)
     {
+        var restored = new TaskCompletionSource<WindowState>(TaskCreationOptions.RunContinuationsAsynchronously);
         var window = WpfThread.Dispatcher.Invoke(() =>
         {
             // WPF shows a maximized window only when it may activate it.
             var shown = new Window { WindowState = before, ShowInTaskbar = false };
             shown.Show();
             shown.WindowState = WindowState.Minimized;
+            shown.StateChanged += (_, _) =>
+            {
+                if (shown.WindowState != WindowState.Minimized)
+                {
+                    restored.TrySetResult(shown.WindowState);
+                }
+            };
             return shown;
         });
 
-        WpfThread.Dispatcher.Invoke(window.BringToFront, DispatcherPriority.ContextIdle);
-        var state = WpfThread.Dispatcher.Invoke(() =>
+        try
         {
-            var found = window.WindowState;
-            window.Close();
-            return found;
-        }, DispatcherPriority.ContextIdle);
+            WpfThread.Dispatcher.Invoke(window.BringToFront);
 
-        Assert.Equal(before, state);
+            // The restore is a message posted to the window, so it happens later (#587).
+            Assert.Equal(before, await restored.Task.WaitAsync(TimeSpan.FromSeconds(30)));
+        }
+        finally
+        {
+            WpfThread.Dispatcher.Invoke(window.Close);
+        }
     }
 
     [Fact]
