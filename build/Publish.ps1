@@ -32,7 +32,7 @@ function Assert-PublishedApp {
     #>
     param([Parameter(Mandatory)][string]$Path)
 
-    $parts = 'LazyVM.UI.Wpf.exe', 'System.Management.Automation.dll', 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1'
+    $parts = 'LazyVMDashboard.exe', 'System.Management.Automation.dll', 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1'
     $missing = @($parts | Where-Object { -not (Test-Path -LiteralPath (Join-Path -Path $Path -ChildPath $_) -PathType Leaf) })
     if ($missing.Count -gt 0) {
         throw "The published app in $Path is missing $($missing -join ', ')."

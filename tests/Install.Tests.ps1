@@ -282,7 +282,7 @@ Describe 'The app, in Install.ps1 (#489)' {
         $download = Join-Path -Path $TestDrive -ChildPath ([guid]::NewGuid().ToString('N'))
         $source = Join-Path -Path $download -ChildPath 'App'
         New-Item -ItemType Directory -Path (Join-Path -Path $source -ChildPath 'Modules/Microsoft.PowerShell.Utility') -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path -Path $source -ChildPath 'LazyVM.UI.Wpf.exe') -Value 'new'
+        Set-Content -LiteralPath (Join-Path -Path $source -ChildPath 'LazyVMDashboard.exe') -Value 'new'
         Set-Content -LiteralPath (Join-Path -Path $source -ChildPath 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') -Value '@{}'
         $installDir = Join-Path -Path $TestDrive -ChildPath ([guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $installDir | Out-Null
@@ -294,7 +294,7 @@ Describe 'The app, in Install.ps1 (#489)' {
         function Get-OldApp {
             <# The app as an earlier install left it: an exe, and a file the new one no longer has. #>
             New-Item -ItemType Directory -Path $target -Force | Out-Null
-            Set-Content -LiteralPath (Join-Path -Path $target -ChildPath 'LazyVM.UI.Wpf.exe') -Value 'old'
+            Set-Content -LiteralPath (Join-Path -Path $target -ChildPath 'LazyVMDashboard.exe') -Value 'old'
             Set-Content -LiteralPath (Join-Path -Path $target -ChildPath 'Gone.dll') -Value 'old'
         }
     }
@@ -302,7 +302,7 @@ Describe 'The app, in Install.ps1 (#489)' {
     It 'installs the app in App, in the install folder, and says where' {
         $said = Install-App -Source $source -InstallDir $installDir 6>&1
 
-        Get-Content -LiteralPath (Join-Path -Path $target -ChildPath 'LazyVM.UI.Wpf.exe') | Should -Be 'new'
+        Get-Content -LiteralPath (Join-Path -Path $target -ChildPath 'LazyVMDashboard.exe') | Should -Be 'new'
         Test-Path -LiteralPath (Join-Path -Path $target -ChildPath 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') | Should -BeTrue
         "$said" | Should -BeLike "*Installed the LazyVM app in $target*"
     }
@@ -312,7 +312,7 @@ Describe 'The app, in Install.ps1 (#489)' {
 
         Install-App -Source $source -InstallDir $installDir 6>&1 | Out-Null
 
-        Get-Content -LiteralPath (Join-Path -Path $target -ChildPath 'LazyVM.UI.Wpf.exe') | Should -Be 'new'
+        Get-Content -LiteralPath (Join-Path -Path $target -ChildPath 'LazyVMDashboard.exe') | Should -Be 'new'
         Test-Path -LiteralPath (Join-Path -Path $target -ChildPath 'Gone.dll') | Should -BeFalse
         @(Get-ChildItem -LiteralPath $installDir -Force | ForEach-Object { $_.Name }) | Should -Be @('App')
     }
@@ -324,7 +324,7 @@ Describe 'The app, in Install.ps1 (#489)' {
 
         $warning = Install-App -Source $source -InstallDir $installDir 3>&1
 
-        Get-Content -LiteralPath (Join-Path -Path $target -ChildPath 'LazyVM.UI.Wpf.exe') | Should -Be 'old'
+        Get-Content -LiteralPath (Join-Path -Path $target -ChildPath 'LazyVMDashboard.exe') | Should -Be 'old'
         Test-Path -LiteralPath (Join-Path -Path $target -ChildPath 'Gone.dll') | Should -BeTrue
         @(Get-ChildItem -LiteralPath $installDir -Force | ForEach-Object { $_.Name }) | Should -Be @('App')
         "$warning" | Should -BeLike '*app was not updated*Close LazyVM*Install.ps1 again*'
@@ -355,7 +355,7 @@ Describe 'The app, in Install.ps1 (#489)' {
         $warning = Install-App -Source $source -InstallDir $installDir 3>&1
 
         Test-Path -LiteralPath (Join-Path -Path $outside -ChildPath 'keep.txt') | Should -BeTrue
-        Test-Path -LiteralPath (Join-Path -Path $outside -ChildPath 'LazyVM.UI.Wpf.exe') | Should -BeFalse
+        Test-Path -LiteralPath (Join-Path -Path $outside -ChildPath 'LazyVMDashboard.exe') | Should -BeFalse
         "$warning" | Should -BeLike "*app was not installed*$target*junction, link or cloud placeholder*"
     }
 
