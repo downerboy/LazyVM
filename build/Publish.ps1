@@ -26,13 +26,14 @@ function Publish-App {
 
 function Assert-PublishedApp {
     <#
-      Stops unless $Path holds the app's exe, PowerShell's own assembly
-      beside it, and PowerShell's built-in modules in Modules there, where
-      PowerShell looks for them: without them the app runs no command.
+      Stops unless $Path holds the app's exe, its appsettings.json (#594),
+      PowerShell's own assembly beside it, and PowerShell's built-in
+      modules in Modules there, where PowerShell looks for them: without
+      them the app does not start, or runs no command.
     #>
     param([Parameter(Mandatory)][string]$Path)
 
-    $parts = 'LazyVMDashboard.exe', 'System.Management.Automation.dll', 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1'
+    $parts = 'LazyVMDashboard.exe', 'appsettings.json', 'System.Management.Automation.dll', 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1'
     $missing = @($parts | Where-Object { -not (Test-Path -LiteralPath (Join-Path -Path $Path -ChildPath $_) -PathType Leaf) })
     if ($missing.Count -gt 0) {
         throw "The published app in $Path is missing $($missing -join ', ')."

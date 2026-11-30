@@ -34,7 +34,7 @@ BeforeAll {
     function New-TestApp {
         <# A published app at $Path, as Assert-PublishedApp expects it, less the parts in $Without. #>
         param([string]$Path, [string[]]$Without = @())
-        $parts = @('LazyVMDashboard.exe', 'System.Management.Automation.dll', 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1')
+        $parts = @('LazyVMDashboard.exe', 'appsettings.json', 'System.Management.Automation.dll', 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1')
         foreach ($part in $parts | Where-Object { $_ -notin $Without }) {
             $file = Join-Path -Path $Path -ChildPath $part
             $null = New-Item -ItemType Directory -Path (Split-Path -Path $file -Parent) -Force
@@ -77,6 +77,7 @@ Describe 'New-ReleasePackage' {
 
     It 'puts the published app in App, beside the module, where Install.ps1 looks for it (#489)' {
         $script:entries | Should -Contain 'App/LazyVMDashboard.exe'
+        $script:entries | Should -Contain 'App/appsettings.json'
         $script:entries | Should -Contain 'App/Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1'
     }
 }
@@ -101,6 +102,7 @@ Describe 'Assert-PublishedApp (#489)' {
 
     It 'stops, naming what is missing, when <Missing> is not there' -ForEach @(
         @{ Missing = 'LazyVMDashboard.exe' }
+        @{ Missing = 'appsettings.json' }
         @{ Missing = 'System.Management.Automation.dll' }
         @{ Missing = 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1' }
     ) {
