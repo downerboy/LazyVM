@@ -126,7 +126,7 @@ jobs:
           $install = @"
           ## Install
 
-          In **PowerShell 7** (``pwsh``) **as administrator**, in the folder you downloaded the zip to:
+          Extract the zip and double-click **Install LazyVM.cmd** in it. Or, in **PowerShell 7** (``pwsh``) **as administrator**, in the folder you downloaded the zip to:
 
           ``````powershell
           Unblock-File .\$($zip.Name)
@@ -134,7 +134,7 @@ jobs:
           .\LazyVM\Install.ps1
           ``````
 
-          This installs the module and the LazyVM app in ``%ProgramFiles%\LazyVM``. Start the app with ``%ProgramFiles%\LazyVM\App\LazyVMDashboard.exe``; it asks for elevation. To install a newer release over an open app, close it first.
+          This installs the module and the LazyVM app in ``%ProgramFiles%\LazyVM``. Start the app from the **LazyVM** shortcut in the Start menu, or with ``%ProgramFiles%\LazyVM\App\LazyVMDashboard.exe``; it asks for elevation. To uninstall and keep your VMs, double-click **Uninstall LazyVM.cmd**. To install a newer release over an open app, close it first.
 
           Or open a new PowerShell 7 window as administrator and run:
 
