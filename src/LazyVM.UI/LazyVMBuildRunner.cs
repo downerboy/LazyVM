@@ -6,7 +6,7 @@ namespace LazyVM.UI;
 /// from, stopping a build and starting maintenance. The build itself runs in
 /// a pwsh process of its own (<see cref="BuildLauncher"/>).
 /// </summary>
-public class LazyVMBuildRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMBuildRunner(SessionPool<Guid> sessions) : LazyVMCommandRunner(sessions)
 {
     /// <summary>The folder the module was imported from, which holds the script each build runs with.</summary>
     public virtual Task<string> GetModuleFolderAsync(CancellationToken cancellationToken)

@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace LazyVM.UI;
 
 /// <summary>Runs <c>Get-LazyVMDashboard</c>, for every VM or one, and reads its entries.</summary>
-public class LazyVMDashboardRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMDashboardRunner(SessionPool<Guid> sessions) : LazyVMCommandRunner(sessions)
 {
     /// <summary>Runs <c>Get-LazyVMDashboard</c>: one entry per VM.</summary>
     public virtual async Task<IReadOnlyList<LazyVMDashboard>> GetLazyVMDashboardAsync(CancellationToken cancellationToken)

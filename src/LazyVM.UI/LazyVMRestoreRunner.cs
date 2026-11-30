@@ -7,7 +7,7 @@ namespace LazyVM.UI;
 /// returning the VM to one, which runs in a pwsh process of its own
 /// (<see cref="RestoreLauncher"/>) so closing the app cannot stop it part way.
 /// </summary>
-public class LazyVMRestoreRunner(SessionPool<Guid> sessions, RestoreLauncher launcher) : PowerShellCommandRunner(sessions)
+public class LazyVMRestoreRunner(SessionPool<Guid> sessions, RestoreLauncher launcher) : LazyVMCommandRunner(sessions)
 {
     /// <summary>Runs <c>Get-LazyVMRestorePoint -Name</c> in the VM's session: its restore points, oldest first. None before the first.</summary>
     public virtual async Task<IReadOnlyList<VMRestorePoint>> GetLazyVMRestorePointsAsync(Guid? vmId, string name, CancellationToken cancellationToken)

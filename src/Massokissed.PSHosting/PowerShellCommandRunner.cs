@@ -1,61 +1,20 @@
 using System.Management.Automation;
 
-namespace LazyVM.UI;
+namespace Massokissed.PSHosting;
 
 /// <summary>
-/// What every LazyVM runner shares: the session a command runs in, and
-/// the rules for when what a command wrote is its failure. Each runner,
-/// such as <see cref="LazyVMLogRunner"/>, runs the module's commands of
-/// one area and reads what they return into plain values. View models take
-/// runners through their constructor; tests replace their virtual members.
+/// What every runner shares: running a command in a session, and the rules
+/// for when what a command wrote is its failure. A runner derives from it,
+/// runs the commands of one area, such as a module's log commands, and
+/// reads what they return into plain values with
+/// <see cref="PSObjectExtensions"/>. View models take runners through their
+/// constructor; tests replace their virtual members.
 /// </summary>
 public abstract class PowerShellCommandRunner
 {
-    /// <summary>Runs commands in the sessions <paramref name="sessions"/> gives, which the app makes once and disposes when it exits.</summary>
-    protected PowerShellCommandRunner(SessionPool<Guid> sessions)
+    /// <summary>A runner; it gets the session each command runs in from where it derives, such as a <see cref="SessionPool{TKey}"/>.</summary>
+    protected PowerShellCommandRunner()
     {
-        ArgumentNullException.ThrowIfNull(sessions);
-        Sessions = sessions;
-    }
-
-    /// <summary>The sessions commands run in: the host's, and one per VM.</summary>
-    protected SessionPool<Guid> Sessions
-    {
-        get;
-    }
-
-    /// <summary>
-    /// The session for a command about the VM with the Hyper-V Id
-    /// <paramref name="vmId"/>. A VM with no Id, one not built yet or a new
-    /// one until its build creates it, uses the host's.
-    /// </summary>
-    protected PowerShellSession SessionFor(Guid? vmId)
-    {
-        return vmId is { } id ? Sessions.For(id) : Sessions.Default();
-    }
-
-    /// <summary>The folder the module was imported from, which holds the scripts a run in a process of its own starts with. Throws when the module is not loaded.</summary>
-    protected async Task<string> ModuleFolderAsync(CancellationToken cancellationToken)
-    {
-        var output = await InvokeAsync(Sessions.Default(), "Get-Module", [("Name", "LazyVM")], cancellationToken).ConfigureAwait(false);
-        return output.Select(module => module.PropertyText("ModuleBase")).FirstOrDefault(folder => folder.Length > 0)
-            ?? throw new InvalidOperationException("The LazyVM module is not loaded.");
-    }
-
-    /// <summary>
-    /// Starts a run in a pwsh process of its own, with the module's folder,
-    /// and waits for it to end. Never cancelled: a delete or restore stopped
-    /// half way leaves more behind. Throws with the script's reason when the
-    /// process could not start or did not complete.
-    /// </summary>
-    protected async Task RunInOwnProcessAsync(Func<string, StartedRun> start)
-    {
-        var started = start(await ModuleFolderAsync(CancellationToken.None).ConfigureAwait(false));
-        var result = await started.Ended.ConfigureAwait(false);
-        if (result.Outcome != RunResult.COMPLETED)
-        {
-            throw new InvalidOperationException(result.Message is { Length: > 0 } message ? message : $"The run ended with the outcome {result.Outcome}.");
-        }
     }
 
     /// <summary>

@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace LazyVM.UI;
 
 /// <summary>Runs the module's commands about a VM's BitLocker recovery keys: listing them, one password, and exporting them.</summary>
-public class LazyVMRecoveryKeysRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMRecoveryKeysRunner(SessionPool<Guid> sessions) : LazyVMCommandRunner(sessions)
 {
     /// <summary>Runs <c>Get-LazyVMRecoveryKey -Name</c> in the VM's session: its recovery keys, without their passwords. None while none is stored.</summary>
     public virtual async Task<IReadOnlyList<VMRecoveryKey>> GetLazyVMRecoveryKeysAsync(Guid? vmId, string name, CancellationToken cancellationToken)

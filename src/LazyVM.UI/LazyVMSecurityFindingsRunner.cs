@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace LazyVM.UI;
 
 /// <summary>Runs the module's commands about a VM's security findings: listing them and the approved ones, approving and revoking.</summary>
-public class LazyVMSecurityFindingsRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMSecurityFindingsRunner(SessionPool<Guid> sessions) : LazyVMCommandRunner(sessions)
 {
     /// <summary>
     /// Runs <c>Get-LazyVMSecurityFinding -Name</c> in the VM's session: the

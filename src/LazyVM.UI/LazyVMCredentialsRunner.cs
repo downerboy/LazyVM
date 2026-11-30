@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace LazyVM.UI;
 
 /// <summary>Runs <c>Get-LazyVMCredential</c> for the account LazyVM signs in to a VM with, and gives only the part asked for.</summary>
-public class LazyVMCredentialsRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMCredentialsRunner(SessionPool<Guid> sessions) : LazyVMCommandRunner(sessions)
 {
     /// <summary>
     /// Runs <c>Get-LazyVMCredential -Name</c> in the VM's session and gives

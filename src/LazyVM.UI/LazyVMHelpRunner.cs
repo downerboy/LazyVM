@@ -1,7 +1,7 @@
 namespace LazyVM.UI;
 
 /// <summary>Runs <c>Show-LazyVMHelp</c>, which opens a page of the documentation.</summary>
-public class LazyVMHelpRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMHelpRunner(SessionPool<Guid> sessions) : LazyVMCommandRunner(sessions)
 {
     /// <summary>
     /// Runs <c>Show-LazyVMHelp -Topic</c>: opens the page in the browser, for
