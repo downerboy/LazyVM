@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.50.0](https://github.com/downerboy/LazyVM/compare/v6.49.3...v6.50.0) (2026-11-30)
+
+
+### Features
+
+* **gui:** name the app's published exe LazyVMDashboard.exe ([#586](https://github.com/downerboy/LazyVM/issues/586)) ([0997dd6](https://github.com/downerboy/LazyVM/commit/0997dd6d048f026f1e006d50ae639df68ea21f25))
+
 ## [6.49.3](https://github.com/downerboy/LazyVM/compare/v6.49.2...v6.49.3) (2026-11-29)
 
 
