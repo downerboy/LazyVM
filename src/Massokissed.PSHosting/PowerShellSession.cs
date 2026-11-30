@@ -30,11 +30,10 @@ public class PowerShellSession : IDisposable
 
     private readonly SemaphoreSlim _OneAtATime = new(1, 1);
     private readonly Lock _State = new();
+    private readonly PowerShellSessionOptions _Options;
     private Runspace? _Runspace;
     private int _Calls;
     private bool _Disposed;
-
-    private readonly PowerShellSessionOptions _Options;
 
     /// <summary>
     /// A session, not started, that imports and finds modules as
@@ -50,7 +49,7 @@ public class PowerShellSession : IDisposable
     /// <summary>Tells one session from another, such as the host's from a VM's.</summary>
     public Guid InstanceId { get; } = Guid.NewGuid();
 
-    /// <summary>True once PowerShell has started and the module is imported.</summary>
+    /// <summary>True once PowerShell has started and the modules are imported.</summary>
     internal bool IsStarted
     {
         get
@@ -124,6 +123,7 @@ public class PowerShellSession : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Closes PowerShell when <paramref name="disposing"/>; a derived session that holds more closes it too.</summary>
     protected virtual void Dispose(bool disposing)
     {
         Runspace? closing;

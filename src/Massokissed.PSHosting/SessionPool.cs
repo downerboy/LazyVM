@@ -105,6 +105,7 @@ public class SessionPool<TKey> : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Closes every session when <paramref name="disposing"/>; a derived pool that holds more closes it too.</summary>
     protected virtual void Dispose(bool disposing)
     {
         List<PowerShellSession> closing;
