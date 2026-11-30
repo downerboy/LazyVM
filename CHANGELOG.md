@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.51.0](https://github.com/downerboy/LazyVM/compare/v6.50.2...v6.51.0) (2026-11-30)
+
+
+### Features
+
+* **gui:** move the PowerShell hosting into the Massokissed.PSHosting library, configured from appsettings.json ([#595](https://github.com/downerboy/LazyVM/issues/595)) ([220d2e0](https://github.com/downerboy/LazyVM/commit/220d2e01a4c1e8b4e5ccdee76305479d35757706))
+
 ## [6.50.2](https://github.com/downerboy/LazyVM/compare/v6.50.1...v6.50.2) (2026-11-30)
 
 
