@@ -16,6 +16,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The PowerShell hosting the runners run their commands through (#594). -->
+    <ProjectReference Include="..\Massokissed.PSHosting\Massokissed.PSHosting.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Massokissed.PSHosting" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="LazyVM.UI.Tests" />
     <InternalsVisibleTo Include="LazyVM.UI.Wpf.Tests" />
   </ItemGroup>

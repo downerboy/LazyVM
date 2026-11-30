@@ -1,4 +1,4 @@
-namespace LazyVM.UI;
+namespace Massokissed.PSHosting;
 
 /// <summary>
 /// Gives each command the PowerShell session it runs in: one for commands

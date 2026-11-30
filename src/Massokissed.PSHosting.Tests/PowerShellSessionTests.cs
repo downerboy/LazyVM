@@ -1,6 +1,6 @@
 using System.Management.Automation;
 
-namespace LazyVM.UI.Tests;
+namespace Massokissed.PSHosting.Tests;
 
 /// <summary>Where a session finds the modules it loads.</summary>
 [Collection(ProcessModulePath.NAME)]

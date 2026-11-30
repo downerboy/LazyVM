@@ -1,4 +1,4 @@
-namespace LazyVM.UI.Tests;
+namespace Massokissed.PSHosting.Tests;
 
 /// <summary>
 /// One PowerShell session for the host and one per VM, so a command about

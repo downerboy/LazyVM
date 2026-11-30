@@ -1,6 +1,6 @@
 using System.Management.Automation;
 
-namespace LazyVM.UI;
+namespace Massokissed.PSHosting;
 
 /// <summary>
 /// What one command wrote, not yet judged: its output, its errors and the

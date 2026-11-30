@@ -2,7 +2,7 @@ using System.IO;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 
-namespace LazyVM.UI;
+namespace Massokissed.PSHosting;
 
 /// <summary>
 /// One PowerShell hosted in the app, with the LazyVM module imported. A

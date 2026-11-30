@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Hosts PowerShell in an app, safely: sessions that import only the
+       modules the app names, from folders only administrators control, and
+       run fixed commands, never script text (#594). Nothing in it is about
+       LazyVM, so another app can use it. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Massokissed.PSHosting</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The 7.6 line is the one LazyVM's module supports (PowerShell 7.6 minimum). -->
+    <PackageReference Include="Microsoft.PowerShell.SDK" Version="7.6.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Massokissed.PSHosting.Tests" />
+  </ItemGroup>
+
+</Project>
