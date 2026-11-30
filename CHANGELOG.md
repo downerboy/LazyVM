@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.50.1](https://github.com/downerboy/LazyVM/compare/v6.50.0...v6.50.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* restore the work that [#503](https://github.com/downerboy/LazyVM/issues/503) removed (launcher, shortcut, uninstall, app folder check, community files) ([#590](https://github.com/downerboy/LazyVM/issues/590)) ([4d0404d](https://github.com/downerboy/LazyVM/commit/4d0404dd2b22709a91bacfc345f37eaa994f94f1))
+
 ## [6.50.0](https://github.com/downerboy/LazyVM/compare/v6.49.3...v6.50.0) (2026-11-30)
 
 
