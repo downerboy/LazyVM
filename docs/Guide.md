@@ -215,6 +215,7 @@ In the main window:
 - **F8** and **Shift+F8**: go to the next and previous VM that needs attention.
 - **Alt+S**: open the chosen VM's security findings.
 - **Alt+L**: open the chosen VM's log.
+- **Page Down** and **Page Up**: in a one-column list, scroll through a VM taller than the list a screenful at a time, then go on to the next VM. The arrow keys always go from VM to VM.
 
 In every other window, **Escape** is the same as **Back**. In a Yes or No question it answers No, and in the reason box it cancels.
 

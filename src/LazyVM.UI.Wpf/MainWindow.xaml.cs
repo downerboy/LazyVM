@@ -15,6 +15,9 @@ public partial class MainWindow : Window
     /// </summary>
     private const double _NARROW_LIST_WIDTH = 600;
 
+    /// <summary>How far layout's rounding can leave the end of a row from the end of what is on screen.</summary>
+    private const double _ROUNDING = 0.5;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -95,6 +98,45 @@ public partial class MainWindow : Window
                 cell.Focus();
             }
         });
+    }
+
+    /// <summary>Page Down and Page Up scroll through a focused row taller than the list before going to the next row (#579).</summary>
+    private void PageThroughFocusedRow(object sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.PageDown or Key.PageUp && Keyboard.Modifiers == ModifierKeys.None
+            && DataGridRow.GetRowContainingElement(e.OriginalSource as FrameworkElement) is { } row)
+        {
+            e.Handled = PageThroughRow(row, down: e.Key == Key.PageDown);
+        }
+    }
+
+    /// <summary>
+    /// Brings the next screenful of a row taller than the part of the list on
+    /// screen into view. The window itself may scroll too (#502), so the
+    /// screenful is what both leave on screen.
+    /// </summary>
+    /// <returns><see langword="false"/> when the row fits, or its end (or start) is already on screen.</returns>
+    internal bool PageThroughRow(DataGridRow row, bool down)
+    {
+        if (List.Template.FindName("DG_ScrollViewer", List) is not ScrollViewer { Template: { } template } list
+            || template.FindName("PART_ScrollContentPresenter", list) is not FrameworkElement viewport)
+        {
+            return false;
+        }
+        var listTop = viewport.TransformToAncestor(Page).Transform(new Point()).Y;
+        var rowTop = row.TransformToAncestor(Page).Transform(new Point()).Y;
+        // The part of the row on screen, in the row's own units.
+        var top = Math.Max(Math.Max(listTop, 0), rowTop) - rowTop;
+        var bottom = Math.Min(Math.Min(listTop + viewport.ActualHeight, Page.ViewportHeight), rowTop + row.ActualHeight) - rowTop;
+        // The most of the list that can be on screen at once.
+        var screenful = Math.Min(viewport.ActualHeight, Page.ViewportHeight);
+        if (bottom <= top || screenful >= row.ActualHeight || (down ? bottom >= row.ActualHeight - _ROUNDING : top <= _ROUNDING))
+        {
+            return false;
+        }
+        var next = down ? Math.Min(bottom, row.ActualHeight - screenful) : Math.Max(top - screenful, 0);
+        row.BringIntoView(new Rect(0, next, row.ActualWidth, screenful));
+        return true;
     }
 
     /// <summary>
