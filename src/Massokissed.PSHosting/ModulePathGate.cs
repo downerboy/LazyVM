@@ -1,4 +1,4 @@
-namespace LazyVM.UI;
+namespace Massokissed.PSHosting;
 
 /// <summary>
 /// Keeps commands and session opens apart, across every session in the app

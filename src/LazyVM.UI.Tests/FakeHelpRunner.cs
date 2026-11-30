@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>Show-LazyVMHelp, answered from memory: no browser opens.</summary>
-internal sealed class FakeHelpRunner() : LazyVMHelpRunner(UnusedSessions.Factory)
+internal sealed class FakeHelpRunner() : LazyVMHelpRunner(UnusedSessions.Pool)
 {
     public List<HelpTopic> HelpCalls { get; } = [];
 

@@ -1,9 +1,9 @@
 using System.Management.Automation;
 
-namespace LazyVM.UI;
+namespace Massokissed.PSHosting;
 
-/// <summary>Reads the properties of what a LazyVM command returns into plain values, for the runners' parsers.</summary>
-internal static class PSObjectExtensions
+/// <summary>Reads the properties of what a command returns into plain values, for the parsers of the runners.</summary>
+public static class PSObjectExtensions
 {
     /// <summary>
     /// The property <paramref name="name"/> as <typeparamref name="T"/>; the

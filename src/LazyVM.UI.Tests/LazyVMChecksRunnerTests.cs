@@ -12,7 +12,7 @@ public sealed class LazyVMChecksRunnerTests
 
         await new LazyVMChecksRunner(sessions).GetLazyVMChecksAsync(null, null, hostOnly: true, CancellationToken.None);
 
-        Assert.Same(sessions.ForHost(), sessions.Call.Session);
+        Assert.Same(sessions.Default(), sessions.Call.Session);
         Assert.Equal(["HostOnly"], sessions.Call.Parameters.Keys);
     }
 
@@ -24,7 +24,7 @@ public sealed class LazyVMChecksRunnerTests
 
         await new LazyVMChecksRunner(sessions).GetLazyVMChecksAsync(id, "DevBox", hostOnly: false, CancellationToken.None);
 
-        Assert.Same(sessions.ForVM(id), sessions.Call.Session);
+        Assert.Same(sessions.For(id), sessions.Call.Session);
         Assert.Equal("DevBox", Assert.Single(sessions.Call.Parameters).Value);
     }
 

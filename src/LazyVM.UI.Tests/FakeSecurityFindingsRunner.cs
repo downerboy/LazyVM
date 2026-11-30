@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>The security findings commands, answered from memory: findings, approvals, approving and revoking.</summary>
-internal sealed class FakeSecurityFindingsRunner() : LazyVMSecurityFindingsRunner(UnusedSessions.Factory)
+internal sealed class FakeSecurityFindingsRunner() : LazyVMSecurityFindingsRunner(UnusedSessions.Pool)
 {
     private readonly Answers<VMSecurityFinding> _SecurityFindings = new();
     private readonly Answers<VMSecurityApproval> _SecurityApprovals = new();

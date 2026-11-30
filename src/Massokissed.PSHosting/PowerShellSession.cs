@@ -2,21 +2,21 @@ using System.IO;
 using System.Management.Automation;
 using System.Management.Automation.Runspaces;
 
-namespace LazyVM.UI;
+namespace Massokissed.PSHosting;
 
 /// <summary>
-/// One PowerShell hosted in the app, with the LazyVM module imported. A
-/// session runs one command at a time, so a second call waits for the
-/// first; <see cref="PowerShellSessionFactory"/> gives each VM its own, so
-/// one VM's commands never wait for another's.
+/// One PowerShell hosted in the app, with the modules its options name
+/// imported. A session runs one command at a time, so a second call waits
+/// for the first; <see cref="SessionPool{TKey}"/> gives each key, such as a
+/// VM, its own, so one key's commands never wait for another's.
 /// </summary>
 /// <remarks>
-/// One runspace, opened on the first call, with the installed module
-/// imported by full path from %ProgramFiles%\LazyVM\Modules, never found
-/// through PSModulePath, no profile scripts, and a module search path of
-/// folders only administrators control. Commands are fixed commands with
-/// fixed parameters, never script text. Tests replace
-/// <see cref="InvokeAsync"/> to answer without the module.
+/// One runspace, opened on the first call, with each module of
+/// <see cref="PowerShellSessionOptions.Modules"/> imported by its full path,
+/// never found through PSModulePath, no profile scripts, and a module search
+/// path of only <see cref="PowerShellSessionOptions.TrustedModulePaths"/>.
+/// Commands are fixed commands with fixed parameters, never script text.
+/// Tests replace <see cref="InvokeAsync"/> to answer without the modules.
 /// </remarks>
 public class PowerShellSession : IDisposable
 {
@@ -30,37 +30,26 @@ public class PowerShellSession : IDisposable
 
     private readonly SemaphoreSlim _OneAtATime = new(1, 1);
     private readonly Lock _State = new();
+    private readonly PowerShellSessionOptions _Options;
     private Runspace? _Runspace;
     private int _Calls;
     private bool _Disposed;
 
-    /// <summary>The installed module: %ProgramFiles%\LazyVM\Modules\LazyVM, which only administrators can change.</summary>
-    internal static string ModulePath
-    {
-        get;
-    } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "LazyVM", "Modules", "LazyVM");
-
     /// <summary>
-    /// Where the hosted PowerShell finds the modules it loads: only folders
-    /// administrators control. The app runs elevated, so a module the user
-    /// could change, such as one in Documents\PowerShell\Modules, must never
-    /// load into it. LazyVM's folder comes first, then the Windows modules
-    /// (Hyper-V, ScheduledTasks), then the modules shipped with the app.
+    /// A session, not started, that imports and finds modules as
+    /// <paramref name="options"/> say, with each path in full. Check them
+    /// first with <see cref="SessionOptionsCheck"/>.
     /// </summary>
-    internal static string ModuleSearchPath
+    public PowerShellSession(PowerShellSessionOptions options)
     {
-        get;
-    } = string.Join(
-        Path.PathSeparator,
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "LazyVM", "Modules"),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "WindowsPowerShell", "v1.0", "Modules"),
-        Path.Combine(Path.GetDirectoryName(typeof(PSObject).Assembly.Location)!, "Modules"));
+        ArgumentNullException.ThrowIfNull(options);
+        _Options = options;
+    }
 
     /// <summary>Tells one session from another, such as the host's from a VM's.</summary>
     public Guid InstanceId { get; } = Guid.NewGuid();
 
-    /// <summary>True once PowerShell has started and the module is imported.</summary>
+    /// <summary>True once PowerShell has started and the modules are imported.</summary>
     internal bool IsStarted
     {
         get
@@ -97,7 +86,7 @@ public class PowerShellSession : IDisposable
         }
         try
         {
-            var runspace = CurrentRunspace() ?? Keep(await OpenAsync(cancellationToken).ConfigureAwait(false));
+            var runspace = CurrentRunspace() ?? Keep(await OpenAsync(_Options, cancellationToken).ConfigureAwait(false));
 
             using var running = await _ModulePath.RunAsync(cancellationToken).ConfigureAwait(false);
             using var shell = PowerShell.Create(runspace);
@@ -134,6 +123,7 @@ public class PowerShellSession : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>Closes PowerShell when <paramref name="disposing"/>; a derived session that holds more closes it too.</summary>
     protected virtual void Dispose(bool disposing)
     {
         Runspace? closing;
@@ -189,19 +179,16 @@ public class PowerShellSession : IDisposable
     }
 
     /// <summary>Opens the runspace while no command runs in any session, off the caller's thread: importing the module takes a while.</summary>
-    private static async Task<Runspace> OpenAsync(CancellationToken cancellationToken)
+    private static async Task<Runspace> OpenAsync(PowerShellSessionOptions options, CancellationToken cancellationToken)
     {
         using var opening = await _ModulePath.OpenAsync(cancellationToken).ConfigureAwait(false);
-        return await Task.Run(OpenRunspace, cancellationToken).ConfigureAwait(false);
+        return await Task.Run(() => OpenRunspace(options), cancellationToken).ConfigureAwait(false);
     }
 
-    private static Runspace OpenRunspace()
+    private static Runspace OpenRunspace(PowerShellSessionOptions options)
     {
         var state = InitialSessionState.CreateDefault2();
-        // The policy pwsh has on Windows by default. A hosted runspace with no
-        // powershell.config.json would otherwise be Restricted and refuse to
-        // load the module. Group Policy still wins over this.
-        state.ExecutionPolicy = Microsoft.PowerShell.ExecutionPolicy.RemoteSigned;
+        state.ExecutionPolicy = options.ExecutionPolicy;
 
         var opened = RunspaceFactory.CreateRunspace(state);
         try
@@ -214,19 +201,12 @@ public class PowerShellSession : IDisposable
             {
                 // Opening puts the user's own module folders back in front, even
                 // when it then fails, so the search path is set back before any
-                // command may run again, and the module imported only after.
-                Environment.SetEnvironmentVariable("PSModulePath", ModuleSearchPath);
+                // command may run again, and the modules imported only after.
+                Environment.SetEnvironmentVariable("PSModulePath", string.Join(Path.PathSeparator, options.TrustedModulePaths));
             }
-            using var import = PowerShell.Create(opened);
-            import.AddCommand("Import-Module").AddParameter("Name", ModulePath).AddParameter("ErrorAction", "Stop");
-            try
+            foreach (var module in options.Modules)
             {
-                import.Invoke();
-            }
-            catch (ActionPreferenceStopException stopped)
-            {
-                // Say why the import failed, not that -ErrorAction Stop stopped it.
-                throw new InvalidOperationException(stopped.ErrorRecord.Exception.Message, stopped);
+                Import(opened, module);
             }
             return opened;
         }
@@ -234,6 +214,21 @@ public class PowerShellSession : IDisposable
         {
             opened.Dispose();
             throw;
+        }
+    }
+
+    private static void Import(Runspace runspace, string module)
+    {
+        using var import = PowerShell.Create(runspace);
+        import.AddCommand("Import-Module").AddParameter("Name", module).AddParameter("ErrorAction", "Stop");
+        try
+        {
+            import.Invoke();
+        }
+        catch (ActionPreferenceStopException stopped)
+        {
+            // Say why the import failed, not that -ErrorAction Stop stopped it.
+            throw new InvalidOperationException(stopped.ErrorRecord.Exception.Message, stopped);
         }
     }
 }

@@ -1,4 +1,4 @@
-namespace LazyVM.UI.Tests;
+namespace Massokissed.PSHosting.Tests;
 
 /// <summary>
 /// No command runs while a session opens (#528): opening a runspace puts the

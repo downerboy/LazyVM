@@ -1,4 +1,4 @@
-namespace LazyVM.UI.Tests;
+namespace Massokissed.PSHosting.Tests;
 
 /// <summary>
 /// The tests that open a real runspace, which changes the process's

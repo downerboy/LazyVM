@@ -1,38 +1,18 @@
 using System.Management.Automation;
 
-namespace LazyVM.UI.Tests;
+namespace Massokissed.PSHosting.Tests;
 
-/// <summary>What every runner shares: the session a command runs in, and when what it wrote is a failure.</summary>
+/// <summary>What every runner shares: when what a command wrote is its failure.</summary>
 [Collection(ProcessModulePath.NAME)]
 public sealed class PowerShellCommandRunnerTests
 {
-    private static readonly Guid _DEV_BOX = Guid.Parse("4f2c9a1e-7b3d-4c8e-9a10-2d5e6f7a8b9c");
-
-    private readonly ScriptedSessions _Sessions = new();
-
-    [Fact]
-    public void SessionFor_AVMsId_IsThatVMsSession()
-    {
-        var runner = new ProbeRunner(_Sessions);
-
-        Assert.Same(_Sessions.ForVM(_DEV_BOX), runner.SessionOf(_DEV_BOX));
-    }
-
-    [Fact]
-    public void SessionFor_NoId_IsTheHostSession()
-    {
-        // A VM not built yet has no Hyper-V Id, and neither does a new VM
-        // until its build creates it: its commands run with the host's.
-        var runner = new ProbeRunner(_Sessions);
-
-        Assert.Same(_Sessions.ForHost(), runner.SessionOf(null));
-    }
+    private readonly ScriptedSession _Session = new();
 
     [Fact]
     public async Task InvokeAsync_NothingReturnedAndAnError_ThrowsTheError()
     {
-        _Sessions.Answer = new([], [Error("The LazyVM folder was not found.")], []);
-        var runner = new ProbeRunner(_Sessions);
+        _Session.Answer = new([], [Error("The LazyVM folder was not found.")], []);
+        var runner = new ProbeRunner(_Session);
 
         var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => runner.InvokeAsync("Get-LazyVMDashboard"));
 
@@ -42,8 +22,8 @@ public sealed class PowerShellCommandRunnerTests
     [Fact]
     public async Task InvokeWithWarningsAsync_GivesTheOutputAndTheWarnings()
     {
-        _Sessions.Answer = new([PSObject.AsPSObject("written")], [], ["The file is not encrypted."]);
-        var runner = new ProbeRunner(_Sessions);
+        _Session.Answer = new([PSObject.AsPSObject("written")], [], ["The file is not encrypted."]);
+        var runner = new ProbeRunner(_Session);
 
         var (output, warnings) = await runner.InvokeWithWarningsAsync("Export-LazyVMRecoveryKey");
 
@@ -144,22 +124,30 @@ public sealed class PowerShellCommandRunnerTests
         return new(new InvalidOperationException(message), "Test", ErrorCategory.NotSpecified, null);
     }
 
-    /// <summary>A runner with no commands of its own, to reach what every runner shares.</summary>
-    private sealed class ProbeRunner(PowerShellSessionFactory sessions) : PowerShellCommandRunner(sessions)
+    [Fact]
+    public void Present_KeepsOnlyTheParametersWithAValue()
     {
-        public PowerShellSession SessionOf(Guid? vmId)
+        var parameters = ProbeRunner.PresentOf(("Name", "DevBox"), ("Force", null));
+
+        Assert.Equal([("Name", (object)"DevBox")], parameters);
+    }
+
+    /// <summary>A runner with no commands of its own, to reach what every runner shares.</summary>
+    private sealed class ProbeRunner(PowerShellSession session) : PowerShellCommandRunner
+    {
+        public static IReadOnlyList<(string Name, object Value)> PresentOf(params (string Name, object? Value)[] parameters)
         {
-            return SessionFor(vmId);
+            return Present(parameters);
         }
 
         public Task<IReadOnlyList<PSObject>> InvokeAsync(string command)
         {
-            return InvokeAsync(Sessions.ForHost(), command, [], CancellationToken.None);
+            return InvokeAsync(session, command, [], CancellationToken.None);
         }
 
         public Task<(IReadOnlyList<PSObject> Output, IReadOnlyList<string> Warnings)> InvokeWithWarningsAsync(string command)
         {
-            return InvokeWithWarningsAsync(Sessions.ForHost(), command, [], CancellationToken.None, failsOnlyByThrowing: true);
+            return InvokeWithWarningsAsync(session, command, [], CancellationToken.None, failsOnlyByThrowing: true);
         }
     }
 }

@@ -3,12 +3,12 @@ using System.Management.Automation;
 namespace LazyVM.UI;
 
 /// <summary>Runs <c>Get-LazyVMDashboard</c>, for every VM or one, and reads its entries.</summary>
-public class LazyVMDashboardRunner(PowerShellSessionFactory sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMDashboardRunner(SessionPool<Guid> sessions) : LazyVMCommandRunner(sessions)
 {
     /// <summary>Runs <c>Get-LazyVMDashboard</c>: one entry per VM.</summary>
     public virtual async Task<IReadOnlyList<LazyVMDashboard>> GetLazyVMDashboardAsync(CancellationToken cancellationToken)
     {
-        var output = await InvokeAsync(Sessions.ForHost(), "Get-LazyVMDashboard", [], cancellationToken).ConfigureAwait(false);
+        var output = await InvokeAsync(Sessions.Default(), "Get-LazyVMDashboard", [], cancellationToken).ConfigureAwait(false);
         return output.Select(LazyVMDashboard).ToList();
     }
 

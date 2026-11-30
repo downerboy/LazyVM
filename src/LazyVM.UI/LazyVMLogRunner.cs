@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace LazyVM.UI;
 
 /// <summary>Runs <c>Get-LazyVMLog</c> and reads a VM's log entries.</summary>
-public class LazyVMLogRunner(PowerShellSessionFactory sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMLogRunner(SessionPool<Guid> sessions) : LazyVMCommandRunner(sessions)
 {
     /// <summary>
     /// Runs <c>Get-LazyVMLog -Name -Tail</c> in the VM's session: the last

@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>Get-LazyVMCredential, answered from memory: the user name, and the password.</summary>
-internal sealed class FakeCredentialsRunner() : LazyVMCredentialsRunner(UnusedSessions.Factory)
+internal sealed class FakeCredentialsRunner() : LazyVMCredentialsRunner(UnusedSessions.Pool)
 {
     /// <summary>The user name Get-LazyVMCredential gives; empty for a VM with no credential stored, which fails as the module does.</summary>
     public string? UserName { get; set; } = "devadmin";

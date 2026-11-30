@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>Test-LazyVM, answered from memory.</summary>
-internal sealed class FakeChecksRunner() : LazyVMChecksRunner(UnusedSessions.Factory)
+internal sealed class FakeChecksRunner() : LazyVMChecksRunner(UnusedSessions.Pool)
 {
     private readonly Answers<VMCheck> _Checks = new();
 

@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>Get-LazyVMDashboard, answered from memory: for every VM, and for one.</summary>
-internal sealed class FakeDashboardRunner() : LazyVMDashboardRunner(UnusedSessions.Factory)
+internal sealed class FakeDashboardRunner() : LazyVMDashboardRunner(UnusedSessions.Pool)
 {
     private readonly Answers<LazyVMDashboard> _Dashboards = new();
     private readonly Answers<LazyVMDashboard> _VMs = new();

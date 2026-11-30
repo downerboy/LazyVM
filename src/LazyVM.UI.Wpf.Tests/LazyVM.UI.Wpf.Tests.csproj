@@ -17,6 +17,7 @@
     <Using Include="Xunit" />
     <Using Include="LazyVM.UI" />
     <Using Include="LazyVM.UI.Tests" />
+    <Using Include="Massokissed.PSHosting" />
   </ItemGroup>
 
   <ItemGroup>

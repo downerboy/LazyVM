@@ -13,7 +13,7 @@ public sealed class LazyVMLogRunnerTests
 
         await new LazyVMLogRunner(sessions).GetLazyVMLogAsync(id, "DevBox", 200, CancellationToken.None);
 
-        Assert.Same(sessions.ForVM(id), sessions.Call.Session);
+        Assert.Same(sessions.For(id), sessions.Call.Session);
         Assert.Equal("Get-LazyVMLog", sessions.Call.Command);
         Assert.Equal(200, sessions.Call.Parameters["Tail"]);
     }
