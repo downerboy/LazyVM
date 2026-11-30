@@ -22,14 +22,14 @@ public sealed class LazyVMRemovalRunnerTests
     public async Task RemoveLazyVMAsync_RunsInAProcessOfItsOwn_ThenClosesTheVMsSession()
     {
         using var sessions = SessionsOfTheModule();
-        var before = sessions.ForVM(_DEV_BOX);
+        var before = sessions.For(_DEV_BOX);
 
         await new LazyVMRemovalRunner(sessions, _Launcher).RemoveLazyVMAsync(_DEV_BOX, "DevBox");
 
         Assert.Equal((new RemovalRequest("DevBox"), _MODULE_FOLDER), Assert.Single(_Launcher.Started));
         // Only the module's folder was read, in the host's session: the delete is not run in the app's.
         Assert.Equal("Get-Module", sessions.Call.Command);
-        Assert.NotSame(before, sessions.ForVM(_DEV_BOX));
+        Assert.NotSame(before, sessions.For(_DEV_BOX));
     }
 
     [Fact]
@@ -38,12 +38,12 @@ public sealed class LazyVMRemovalRunnerTests
         // Only part removed may still be the Hyper-V VM gone, with its Id.
         using var sessions = SessionsOfTheModule();
         _Launcher.Result = new RunResult(RunResult.FAILED, "LazyVM.RemovedInPart", "'DevBox' was only partly removed.");
-        var before = sessions.ForVM(_DEV_BOX);
+        var before = sessions.For(_DEV_BOX);
 
         var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => new LazyVMRemovalRunner(sessions, _Launcher).RemoveLazyVMAsync(_DEV_BOX, "DevBox"));
 
         Assert.Equal("'DevBox' was only partly removed.", failure.Message);
-        Assert.NotSame(before, sessions.ForVM(_DEV_BOX));
+        Assert.NotSame(before, sessions.For(_DEV_BOX));
     }
 
     [Fact]
@@ -51,12 +51,12 @@ public sealed class LazyVMRemovalRunnerTests
     {
         using var sessions = SessionsOfTheModule();
         _Launcher.Fails = new InvalidOperationException("PowerShell 7.6 or later was not found.");
-        var before = sessions.ForVM(_DEV_BOX);
+        var before = sessions.For(_DEV_BOX);
 
         var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => new LazyVMRemovalRunner(sessions, _Launcher).RemoveLazyVMAsync(_DEV_BOX, "DevBox"));
 
         Assert.Equal("PowerShell 7.6 or later was not found.", failure.Message);
-        Assert.NotSame(before, sessions.ForVM(_DEV_BOX));
+        Assert.NotSame(before, sessions.For(_DEV_BOX));
     }
 
     [Fact]

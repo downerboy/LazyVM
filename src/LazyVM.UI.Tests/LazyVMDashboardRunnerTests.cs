@@ -16,7 +16,7 @@ public sealed class LazyVMDashboardRunnerTests
 
         await new LazyVMDashboardRunner(sessions).GetLazyVMDashboardAsync(CancellationToken.None);
 
-        Assert.Same(sessions.ForHost(), sessions.Call.Session);
+        Assert.Same(sessions.Default(), sessions.Call.Session);
         Assert.Equal("Get-LazyVMDashboard", sessions.Call.Command);
     }
 
@@ -27,7 +27,7 @@ public sealed class LazyVMDashboardRunnerTests
 
         var vm = await new LazyVMDashboardRunner(sessions).GetLazyVMAsync(_DEV_BOX, "DevBox", CancellationToken.None);
 
-        Assert.Same(sessions.ForVM(_DEV_BOX), sessions.Call.Session);
+        Assert.Same(sessions.For(_DEV_BOX), sessions.Call.Session);
         Assert.Equal("DevBox", sessions.Call.Parameters["Name"]);
         Assert.Equal(_DEV_BOX, vm?.Id);
     }

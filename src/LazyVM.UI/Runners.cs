@@ -23,7 +23,7 @@ public sealed record Runners(
     /// start in the processes <paramref name="removals"/> and
     /// <paramref name="restores"/> start.
     /// </summary>
-    public static Runners On(PowerShellSessionFactory sessions, RemovalLauncher removals, RestoreLauncher restores)
+    public static Runners On(SessionPool<Guid> sessions, RemovalLauncher removals, RestoreLauncher restores)
     {
         return new(
             new LazyVMDashboardRunner(sessions),

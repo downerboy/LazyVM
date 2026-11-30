@@ -12,14 +12,14 @@ namespace LazyVM.UI;
 public abstract class PowerShellCommandRunner
 {
     /// <summary>Runs commands in the sessions <paramref name="sessions"/> gives, which the app makes once and disposes when it exits.</summary>
-    protected PowerShellCommandRunner(PowerShellSessionFactory sessions)
+    protected PowerShellCommandRunner(SessionPool<Guid> sessions)
     {
         ArgumentNullException.ThrowIfNull(sessions);
         Sessions = sessions;
     }
 
     /// <summary>The sessions commands run in: the host's, and one per VM.</summary>
-    protected PowerShellSessionFactory Sessions
+    protected SessionPool<Guid> Sessions
     {
         get;
     }
@@ -31,13 +31,13 @@ public abstract class PowerShellCommandRunner
     /// </summary>
     protected PowerShellSession SessionFor(Guid? vmId)
     {
-        return vmId is { } id ? Sessions.ForVM(id) : Sessions.ForHost();
+        return vmId is { } id ? Sessions.For(id) : Sessions.Default();
     }
 
     /// <summary>The folder the module was imported from, which holds the scripts a run in a process of its own starts with. Throws when the module is not loaded.</summary>
     protected async Task<string> ModuleFolderAsync(CancellationToken cancellationToken)
     {
-        var output = await InvokeAsync(Sessions.ForHost(), "Get-Module", [("Name", "LazyVM")], cancellationToken).ConfigureAwait(false);
+        var output = await InvokeAsync(Sessions.Default(), "Get-Module", [("Name", "LazyVM")], cancellationToken).ConfigureAwait(false);
         return output.Select(module => module.PropertyText("ModuleBase")).FirstOrDefault(folder => folder.Length > 0)
             ?? throw new InvalidOperationException("The LazyVM module is not loaded.");
     }

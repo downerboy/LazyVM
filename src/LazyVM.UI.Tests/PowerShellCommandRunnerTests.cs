@@ -15,7 +15,7 @@ public sealed class PowerShellCommandRunnerTests
     {
         var runner = new ProbeRunner(_Sessions);
 
-        Assert.Same(_Sessions.ForVM(_DEV_BOX), runner.SessionOf(_DEV_BOX));
+        Assert.Same(_Sessions.For(_DEV_BOX), runner.SessionOf(_DEV_BOX));
     }
 
     [Fact]
@@ -25,7 +25,7 @@ public sealed class PowerShellCommandRunnerTests
         // until its build creates it: its commands run with the host's.
         var runner = new ProbeRunner(_Sessions);
 
-        Assert.Same(_Sessions.ForHost(), runner.SessionOf(null));
+        Assert.Same(_Sessions.Default(), runner.SessionOf(null));
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class PowerShellCommandRunnerTests
     }
 
     /// <summary>A runner with no commands of its own, to reach what every runner shares.</summary>
-    private sealed class ProbeRunner(PowerShellSessionFactory sessions) : PowerShellCommandRunner(sessions)
+    private sealed class ProbeRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
     {
         public PowerShellSession SessionOf(Guid? vmId)
         {
@@ -154,12 +154,12 @@ public sealed class PowerShellCommandRunnerTests
 
         public Task<IReadOnlyList<PSObject>> InvokeAsync(string command)
         {
-            return InvokeAsync(Sessions.ForHost(), command, [], CancellationToken.None);
+            return InvokeAsync(Sessions.Default(), command, [], CancellationToken.None);
         }
 
         public Task<(IReadOnlyList<PSObject> Output, IReadOnlyList<string> Warnings)> InvokeWithWarningsAsync(string command)
         {
-            return InvokeWithWarningsAsync(Sessions.ForHost(), command, [], CancellationToken.None, failsOnlyByThrowing: true);
+            return InvokeWithWarningsAsync(Sessions.Default(), command, [], CancellationToken.None, failsOnlyByThrowing: true);
         }
     }
 }

@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>Get-LazyVMLog, answered from memory.</summary>
-internal sealed class FakeLogRunner() : LazyVMLogRunner(UnusedSessions.Factory)
+internal sealed class FakeLogRunner() : LazyVMLogRunner(UnusedSessions.Pool)
 {
     private readonly Answers<VMLogEntry> _Logs = new();
 

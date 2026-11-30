@@ -7,7 +7,7 @@ namespace LazyVM.UI.Tests;
 /// running it, and keep the session, command and parameters of each call,
 /// so a test sees what a runner would run, and where, without the module.
 /// </summary>
-internal sealed class ScriptedSessions : PowerShellSessionFactory
+internal sealed class ScriptedSessions() : SessionPool<Guid>(TestSessionOptions.LazyVM)
 {
     public PowerShellResult Answer { get; set; } = new([], [], []);
 
@@ -32,7 +32,7 @@ internal sealed class ScriptedSessions : PowerShellSessionFactory
         return new ScriptedSession(this);
     }
 
-    private sealed class ScriptedSession(ScriptedSessions sessions) : PowerShellSession
+    private sealed class ScriptedSession(ScriptedSessions sessions) : PowerShellSession(sessions.Options)
     {
         public override Task<PowerShellResult> InvokeAsync(
             string command, IReadOnlyList<(string Name, object Value)> parameters, CancellationToken cancellationToken)

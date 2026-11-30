@@ -10,7 +10,7 @@ namespace LazyVM.UI.Wpf;
 /// </summary>
 public partial class App : Application
 {
-    private PowerShellSessionFactory? _Sessions;
+    private SessionPool<Guid>? _Sessions;
     private WpfSecretClipboard? _Clipboard;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -21,7 +21,11 @@ public partial class App : Application
             Source = new Uri($"Themes/{ThemeName()}.xaml", UriKind.Relative),
         });
 
-        _Sessions = new PowerShellSessionFactory();
+        _Sessions = new SessionPool<Guid>(new PowerShellSessionOptions
+        {
+            Modules = [@"{ProgramFiles}\LazyVM\Modules\LazyVM"],
+            TrustedModulePaths = [@"{ProgramFiles}\LazyVM\Modules", @"{Windows}\System32\WindowsPowerShell\v1.0\Modules", @"{PSHome}\Modules"],
+        }.ExpandKnownFolders());
         var runners = Runners.On(_Sessions, new RemovalLauncher(), new RestoreLauncher());
         var clipboard = _Clipboard = new WpfSecretClipboard(TimeProvider.System);
         var changes = new ListChanges();

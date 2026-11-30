@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>The build commands, answered from memory: phases, templates, the module's folder, stopping a build and starting maintenance.</summary>
-internal sealed class FakeBuildRunner() : LazyVMBuildRunner(UnusedSessions.Factory)
+internal sealed class FakeBuildRunner() : LazyVMBuildRunner(UnusedSessions.Pool)
 {
     private readonly Answers<VMRun> _Stops = new();
 

@@ -61,7 +61,7 @@ public sealed class LazyVMRecoveryKeysRunnerTests
 
         await new LazyVMRecoveryKeysRunner(sessions).ExportLazyVMRecoveryKeysAsync(id, "DevBox", @"C:\Keys\DevBox.txt", force: false);
 
-        Assert.Same(sessions.ForVM(id), sessions.Call.Session);
+        Assert.Same(sessions.For(id), sessions.Call.Session);
         Assert.Equal(["Name", "Path"], sessions.Call.Parameters.Keys);
     }
 }

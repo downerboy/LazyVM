@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>Get-LazyVMRecoveryKey, one recovery password and Export-LazyVMRecoveryKey, answered from memory.</summary>
-internal sealed class FakeRecoveryKeysRunner() : LazyVMRecoveryKeysRunner(UnusedSessions.Factory)
+internal sealed class FakeRecoveryKeysRunner() : LazyVMRecoveryKeysRunner(UnusedSessions.Pool)
 {
     private readonly Answers<VMRecoveryKey> _RecoveryKeys = new();
 

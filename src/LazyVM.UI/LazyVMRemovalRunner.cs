@@ -7,7 +7,7 @@ namespace LazyVM.UI;
 /// and keep, and the delete, which runs in a pwsh process of its own
 /// (<see cref="RemovalLauncher"/>) so closing the app cannot stop it part way.
 /// </summary>
-public class LazyVMRemovalRunner(PowerShellSessionFactory sessions, RemovalLauncher launcher) : PowerShellCommandRunner(sessions)
+public class LazyVMRemovalRunner(SessionPool<Guid> sessions, RemovalLauncher launcher) : PowerShellCommandRunner(sessions)
 {
     /// <summary>
     /// Runs <c>Get-LazyVMRemovalPlan -Name</c> in the VM's session: what

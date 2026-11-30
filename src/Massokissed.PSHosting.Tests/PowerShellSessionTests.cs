@@ -1,47 +1,75 @@
+using System.IO;
 using System.Management.Automation;
+
+using Microsoft.PowerShell;
 
 namespace Massokissed.PSHosting.Tests;
 
-/// <summary>Where a session finds the modules it loads.</summary>
+/// <summary>What a session imports, where it finds modules, and the policy it runs with: all from its options.</summary>
 [Collection(ProcessModulePath.NAME)]
-public sealed class PowerShellSessionTests
+public sealed class PowerShellSessionTests : IDisposable
 {
-    [Fact]
-    public void ModuleSearchPath_HoldsOnlyFoldersAdministratorsControl()
-    {
-        // The app runs elevated: a module autoloaded from a folder the user can
-        // write to, such as Documents\PowerShell\Modules, would run as administrator.
-        var folders = PowerShellSession.ModuleSearchPath.Split(System.IO.Path.PathSeparator);
+    private readonly string _Folder = Directory.CreateTempSubdirectory("PSHostingTests-").FullName;
 
-        var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        Assert.Equal(System.IO.Path.Combine(programFiles, "LazyVM", "Modules"), folders[0]);
-        Assert.Contains(System.IO.Path.Combine(windows, "System32", "WindowsPowerShell", "v1.0", "Modules"), folders);
-        Assert.All(folders, folder => Assert.True(
-            folder.StartsWith(programFiles, StringComparison.OrdinalIgnoreCase) ||
-            folder.StartsWith(windows, StringComparison.OrdinalIgnoreCase) ||
-            folder.StartsWith(System.IO.Path.GetDirectoryName(typeof(PSObject).Assembly.Location)!, StringComparison.OrdinalIgnoreCase),
-            $"{folder} is not a folder only administrators can change"));
-        Assert.DoesNotContain(folders, folder =>
-            folder.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), StringComparison.OrdinalIgnoreCase) ||
-            folder.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), StringComparison.OrdinalIgnoreCase));
+    private static string BuiltInModules => Path.Combine(Path.GetDirectoryName(typeof(PSObject).Assembly.Location)!, "Modules");
+
+    public void Dispose()
+    {
+        Directory.Delete(_Folder, recursive: true);
     }
 
     [Fact]
-    public async Task OnceASessionHasOpened_TheProcessFindsModulesOnlyInFoldersAdministratorsControl()
+    public async Task OnceASessionHasOpened_TheProcessFindsModulesOnlyInTheTrustedFolders()
     {
         // Opening a runspace puts the user's own module folders back in front (#528).
-        // Where LazyVM is not installed, as in CI, the import fails: the path is narrowed all the same.
-        using var session = new PowerShellSession();
-        try
-        {
-            await session.InvokeAsync("Get-Date", [], CancellationToken.None);
-        }
-        catch (InvalidOperationException)
-        {
-            // The module is not installed here.
-        }
+        var options = new PowerShellSessionOptions { TrustedModulePaths = [BuiltInModules, _Folder] };
+        using var session = new PowerShellSession(options);
 
-        Assert.Equal(PowerShellSession.ModuleSearchPath, Environment.GetEnvironmentVariable("PSModulePath"));
+        await session.InvokeAsync("Get-Date", [], CancellationToken.None);
+
+        Assert.Equal(string.Join(Path.PathSeparator, BuiltInModules, _Folder), Environment.GetEnvironmentVariable("PSModulePath"));
+    }
+
+    [Fact]
+    public async Task InvokeAsync_RunsACommandOfTheModuleTheOptionsName()
+    {
+        var module = WriteModule("function Get-Greeting { 'hello' }");
+        using var session = new PowerShellSession(new PowerShellSessionOptions { Modules = [module], TrustedModulePaths = [BuiltInModules] });
+
+        var result = await session.InvokeAsync("Get-Greeting", [], CancellationToken.None);
+
+        Assert.Equal("hello", Assert.Single(result.Output).BaseObject);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_AModuleThatIsNotThere_ThrowsWhyTheImportFailed()
+    {
+        var missing = Path.Combine(_Folder, "Missing", "Missing.psm1");
+        using var session = new PowerShellSession(new PowerShellSessionOptions { Modules = [missing], TrustedModulePaths = [BuiltInModules] });
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => session.InvokeAsync("Get-Date", [], CancellationToken.None));
+
+        Assert.Contains("Missing", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task InvokeAsync_UnderTheOptionsExecutionPolicy_ARestrictedSessionLoadsNoScriptModule()
+    {
+        var module = WriteModule("function Get-Greeting { 'hello' }");
+        var options = new PowerShellSessionOptions { Modules = [module], TrustedModulePaths = [BuiltInModules], ExecutionPolicy = ExecutionPolicy.Restricted };
+        using var session = new PowerShellSession(options);
+
+        var failure = await Assert.ThrowsAnyAsync<RuntimeException>(() => session.InvokeAsync("Get-Greeting", [], CancellationToken.None));
+
+        Assert.IsType<PSSecurityException>(failure.InnerException);
+    }
+
+    /// <summary>A script module, Greeting.psm1, in a folder of its own; gives its full path.</summary>
+    private string WriteModule(string script)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_Folder, "Greeting")).FullName;
+        var path = Path.Combine(folder, "Greeting.psm1");
+        File.WriteAllText(path, script);
+        return path;
     }
 }

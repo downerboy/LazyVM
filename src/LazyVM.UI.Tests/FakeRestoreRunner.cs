@@ -1,7 +1,7 @@
 namespace LazyVM.UI.Tests;
 
 /// <summary>Get-LazyVMRestorePoint and Restore-LazyVMTooling, answered from memory.</summary>
-internal sealed class FakeRestoreRunner() : LazyVMRestoreRunner(UnusedSessions.Factory, new RestoreLauncher())
+internal sealed class FakeRestoreRunner() : LazyVMRestoreRunner(UnusedSessions.Pool, new RestoreLauncher())
 {
     private readonly Answers<VMRestorePoint> _RestorePoints = new();
 

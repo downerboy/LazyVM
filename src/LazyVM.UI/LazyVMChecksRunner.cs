@@ -3,7 +3,7 @@ using System.Management.Automation;
 namespace LazyVM.UI;
 
 /// <summary>Runs <c>Test-LazyVM</c>, for the host or a VM, and reads its checks.</summary>
-public class LazyVMChecksRunner(PowerShellSessionFactory sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMChecksRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
 {
     /// <summary>
     /// Runs <c>Test-LazyVM</c>: the checks of the VM <paramref name="name"/>,

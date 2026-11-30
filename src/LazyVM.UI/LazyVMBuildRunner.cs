@@ -6,7 +6,7 @@ namespace LazyVM.UI;
 /// from, stopping a build and starting maintenance. The build itself runs in
 /// a pwsh process of its own (<see cref="BuildLauncher"/>).
 /// </summary>
-public class LazyVMBuildRunner(PowerShellSessionFactory sessions) : PowerShellCommandRunner(sessions)
+public class LazyVMBuildRunner(SessionPool<Guid> sessions) : PowerShellCommandRunner(sessions)
 {
     /// <summary>The folder the module was imported from, which holds the script each build runs with.</summary>
     public virtual Task<string> GetModuleFolderAsync(CancellationToken cancellationToken)
@@ -17,7 +17,7 @@ public class LazyVMBuildRunner(PowerShellSessionFactory sessions) : PowerShellCo
     /// <summary>Runs <c>Get-LazyVMBuildPhase</c>: every phase of a build, in order.</summary>
     public virtual async Task<IReadOnlyList<BuildPhase>> GetLazyVMBuildPhasesAsync(CancellationToken cancellationToken)
     {
-        var output = await InvokeAsync(Sessions.ForHost(), "Get-LazyVMBuildPhase", [], cancellationToken).ConfigureAwait(false);
+        var output = await InvokeAsync(Sessions.Default(), "Get-LazyVMBuildPhase", [], cancellationToken).ConfigureAwait(false);
         return output.Select(phase => new BuildPhase(
             phase.Read<int?>("Number", "Number", []) ?? 0, phase.PropertyText("Name"), phase.PropertyText("Goal"))).ToList();
     }
@@ -25,7 +25,7 @@ public class LazyVMBuildRunner(PowerShellSessionFactory sessions) : PowerShellCo
     /// <summary>Runs <c>Get-LazyVMConfigTemplate</c>: the config templates a new VM can be built from.</summary>
     public virtual async Task<IReadOnlyList<ConfigTemplate>> GetLazyVMConfigTemplatesAsync(CancellationToken cancellationToken)
     {
-        var output = await InvokeAsync(Sessions.ForHost(), "Get-LazyVMConfigTemplate", [], cancellationToken).ConfigureAwait(false);
+        var output = await InvokeAsync(Sessions.Default(), "Get-LazyVMConfigTemplate", [], cancellationToken).ConfigureAwait(false);
         return output.Select(template => new ConfigTemplate(
             template.PropertyText("Name"),
             template.Read<bool?>("BuiltIn", "BuiltIn", []) ?? false,
