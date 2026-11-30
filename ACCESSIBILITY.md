@@ -144,6 +144,14 @@ Nothing cut off or overlapping, and no horizontal scrolling in a list.
     scrolls with the mouse or scroll bar; the keyboard may not reach all of it
     (#579). The light and High Contrast themes and Narrator itself were not
     checked.
+  * 2026-11-30 (#579): the keyboard could not reach the end of a row taller
+    than the list. Page Down and Page Up now scroll through such a row a
+    screenful at a time, including when the window itself scrolls, and go on
+    to the next row only once its end or start is on screen; the arrow keys
+    still go from row to row, so Narrator reads a row on every press. The
+    narrow cell's hint names the Page keys. Checked by `NarrowListTests` only:
+    no VM can be made on the development machine, so no row that tall could
+    be shown in the app.
 
 ### High Contrast
 

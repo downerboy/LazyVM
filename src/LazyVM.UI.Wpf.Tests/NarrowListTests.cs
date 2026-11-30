@@ -177,7 +177,7 @@ public sealed class NarrowListTests
         Assert.All(cells, cell =>
         {
             Assert.Equal(cell.Row.CompactCellText, cell.Name);
-            Assert.All(new[] { "Enter", "Alt+S", "Alt+L" }, key => Assert.Contains(key, cell.Hint));
+            Assert.All(new[] { "Enter", "Alt+S", "Alt+L", "Page Down" }, key => Assert.Contains(key, cell.Hint));
             Assert.Equal(cell.Row.NeedsAttention, cell.Hint.Contains("F8", StringComparison.Ordinal));
         });
     }
@@ -232,5 +232,72 @@ public sealed class NarrowListTests
         var scrollable = Layout(new Size(320, 225), [tall], (_, list) => Visuals<ScrollViewer>(list).First().ScrollableHeight);
 
         Assert.True(scrollable > 0, "The end of the row is out of reach.");
+    }
+
+    /// <summary>The top and bottom of the part of a row on screen, in the row's own units, after layout.</summary>
+    private static (double Top, double Bottom) OnScreen(MainWindow window, DataGridRow row)
+    {
+        Resize(window, new Size(((FrameworkElement)window.Content).ActualWidth, ((FrameworkElement)window.Content).ActualHeight));
+        // On screen is within both the window's scrolled view and the list's, under its column headings.
+        var page = (ScrollViewer)window.FindName("Page");
+        var list = Visuals<ScrollContentPresenter>((DependencyObject)window.FindName("List")).First();
+        var listTop = list.TransformToAncestor(page).Transform(new Point()).Y;
+        var top = row.TransformToAncestor(page).Transform(new Point()).Y;
+        return (Math.Max(Math.Max(0, listTop) - top, 0),
+            Math.Min(Math.Min(page.ViewportHeight, listTop + list.ActualHeight) - top, row.ActualHeight));
+    }
+
+    /// <summary>
+    /// Page Down scrolls through a row taller than the list, a screenful at a
+    /// time, until its end is on screen; only then does it go to the next
+    /// row. Page Up goes back to its start (#579). The arrow keys still go
+    /// from row to row, so Narrator reads a row on each press.
+    /// </summary>
+    [Theory]
+    [InlineData(320, 225)]
+    [InlineData(320, 900)]
+    public void PageKeys_ScrollThroughARowTallerThanTheList(double width, double height)
+    {
+        var tall = VMs[1] with { Problems = [string.Join(' ', Enumerable.Repeat("Disks: access denied", 80))] };
+
+        var (rowHeight, shown, back) =Layout(new Size(width, height), [tall, VMs[0]], (window, list) =>
+        {
+            var row = (DataGridRow)list.ItemContainerGenerator.ContainerFromIndex(0);
+            row.BringIntoView(new Rect(0, 0, row.ActualWidth, 1));
+            var shown = new List<(double Top, double Bottom)> { OnScreen(window, row) };
+            for (var press = 0; press < 100 && window.PageThroughRow(row, down: true); press++)
+            {
+                shown.Add(OnScreen(window, row));
+            }
+            var back = new List<(double Top, double Bottom)> { OnScreen(window, row) };
+            for (var press = 0; press < 100 && window.PageThroughRow(row, down: false); press++)
+            {
+                back.Add(OnScreen(window, row));
+            }
+            return (row.ActualHeight, shown, back);
+        });
+
+        Assert.True(shown.Count > 1, "Page Down did not scroll within the row.");
+        Assert.All(shown.Zip(shown.Skip(1)), pair =>
+        {
+            Assert.True(pair.Second.Bottom > pair.First.Bottom, "Page Down did not move on through the row.");
+            Assert.True(pair.Second.Top <= pair.First.Bottom + 0.5, "Page Down skipped part of the row.");
+        });
+        Assert.InRange(shown[^1].Bottom, rowHeight - 0.5, rowHeight);
+        Assert.All(back.Zip(back.Skip(1)), pair =>
+        {
+            Assert.True(pair.Second.Top < pair.First.Top, "Page Up did not move back through the row.");
+            Assert.True(pair.Second.Bottom >= pair.First.Top - 0.5, "Page Up skipped part of the row.");
+        });
+        Assert.InRange(back[^1].Top, 0, 0.5);
+    }
+
+    [Fact]
+    public void PageKeys_GoFromRowToRow_WhenARowFits()
+    {
+        var scrolled = Layout(new Size(367, 900), VMs, (window, list) =>
+            window.PageThroughRow((DataGridRow)list.ItemContainerGenerator.ContainerFromIndex(0), down: true));
+
+        Assert.False(scrolled);
     }
 }

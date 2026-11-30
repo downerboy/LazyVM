@@ -89,7 +89,7 @@
                 <local:SelectableText Grid.Row="1" Text="Press Enter on a VM to open its window." Style="{StaticResource LvMutedText}" Margin="0,0,0,16" />
                 <DataGrid x:Name="List" Grid.Row="2" ItemsSource="{Binding VMs}" SelectedItem="{Binding SelectedVM}"
                           AutomationProperties.Name="Your virtual machines"
-                          GotKeyboardFocus="SelectFocusedRow" SizeChanged="FitColumns"
+                          GotKeyboardFocus="SelectFocusedRow" SizeChanged="FitColumns" PreviewKeyDown="PageThroughFocusedRow"
                           VirtualizingPanel.ScrollUnit="Pixel" CopyingRowClipboardContent="CopyAllValues">
                     <DataGrid.InputBindings>
                         <KeyBinding Key="Enter" Command="{Binding OpenVMCommand}" />
@@ -170,10 +170,10 @@
                             <DataGridTemplateColumn.CellStyle>
                                 <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                     <Setter Property="AutomationProperties.Name" Value="{Binding CompactCellText}" />
-                                    <Setter Property="local:Hint.Text" Value="Enter opens the VM's window. Alt+S opens its security findings and Alt+L its log." />
+                                    <Setter Property="local:Hint.Text" Value="Enter opens the VM's window. Alt+S opens its security findings and Alt+L its log. Page Down and Page Up scroll through a VM taller than the list." />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding NeedsAttention}" Value="True">
-                                            <Setter Property="local:Hint.Text" Value="Enter opens the VM's window. Alt+S opens its security findings and Alt+L its log. F8 and Shift+F8 go to the next or previous VM that needs attention." />
+                                            <Setter Property="local:Hint.Text" Value="Enter opens the VM's window. Alt+S opens its security findings and Alt+L its log. Page Down and Page Up scroll through a VM taller than the list. F8 and Shift+F8 go to the next or previous VM that needs attention." />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
