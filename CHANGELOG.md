@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.50.2](https://github.com/downerboy/LazyVM/compare/v6.50.1...v6.50.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **gui:** Page Down and Page Up scroll through a list row taller than the list ([#592](https://github.com/downerboy/LazyVM/issues/592)) ([986c756](https://github.com/downerboy/LazyVM/commit/986c756a599ea326ec1a2abaa57380cad5e8b911))
+
 ## [6.50.1](https://github.com/downerboy/LazyVM/compare/v6.50.0...v6.50.1) (2026-11-30)
 
 
