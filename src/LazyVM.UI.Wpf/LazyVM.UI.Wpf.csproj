@@ -1,41 +1,48 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UseWPF>true</UseWPF>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
-    <!-- A placeholder until the icon image is chosen (#555). Windows without an icon of their own show it too. -->
-    <ApplicationIcon>LazyVM.ico</ApplicationIcon>
-  </PropertyGroup>
+	<!-- The published and installed app is LazyVMDashboard.exe (#585). Only the exe is renamed: the assembly,
+	     which pack URIs name, keeps the project's name, and so does the exe of a build run from Visual Studio. -->
+	<Target Name="RenamePublishedExe" AfterTargets="Publish" Condition="'$(RuntimeIdentifier)' != ''">
+		<Move SourceFiles="$(PublishDir)$(AssemblyName).exe"
+			  DestinationFiles="$(PublishDir)LazyVMDashboard.exe" />
+	</Target>
+	
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<!-- A placeholder until the icon image is chosen (#555). Windows without an icon of their own show it too. -->
+		<ApplicationIcon>LazyVM.ico</ApplicationIcon>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <!-- The GUI-agnostic layer (#523); it brings the PowerShell SDK with it. -->
-    <ProjectReference Include="..\LazyVM.UI\LazyVM.UI.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<!-- The GUI-agnostic layer (#523); it brings the PowerShell SDK with it. -->
+		<ProjectReference Include="..\LazyVM.UI\LazyVM.UI.csproj" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <Using Include="LazyVM.UI" />
-    <Using Include="LazyVM.UI.ViewModels" />
-  </ItemGroup>
+	<ItemGroup>
+		<Using Include="LazyVM.UI" />
+		<Using Include="LazyVM.UI.ViewModels" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="LazyVM.UI.Wpf.Tests" />
-  </ItemGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="LazyVM.UI.Wpf.Tests" />
+	</ItemGroup>
 
-  <!-- A publish for one runtime (win-x64) puts System.Management.Automation.dll
+	<!-- A publish for one runtime (win-x64) puts System.Management.Automation.dll
        in the app folder, but leaves PowerShell's built-in modules under
        runtimes\win\lib\<tfm>\Modules. PowerShell looks for them in Modules next
        to that DLL ($PSHOME), so without this copy no command such as Join-Path
        loads. A build without a runtime keeps the two together already. -->
-  <Target Name="CopyPowerShellBuiltInModules" AfterTargets="Publish" Condition="'$(RuntimeIdentifier)' != ''">
-    <ItemGroup>
-      <PowerShellBuiltInModule Include="$(PublishDir)runtimes\win\lib\$(TargetFramework.Split('-')[0])\Modules\**\*" />
-    </ItemGroup>
-    <Error Condition="'@(PowerShellBuiltInModule)' == ''" Text="PowerShell's built-in modules were not found under $(PublishDir)runtimes\win\lib. The app would fail to run any command." />
-    <Copy SourceFiles="@(PowerShellBuiltInModule)" DestinationFiles="@(PowerShellBuiltInModule->'$(PublishDir)Modules\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-  </Target>
+	<Target Name="CopyPowerShellBuiltInModules" AfterTargets="Publish" Condition="'$(RuntimeIdentifier)' != ''">
+		<ItemGroup>
+			<PowerShellBuiltInModule Include="$(PublishDir)runtimes\win\lib\$(TargetFramework.Split('-')[0])\Modules\**\*" />
+		</ItemGroup>
+		<Error Condition="'@(PowerShellBuiltInModule)' == ''" Text="PowerShell's built-in modules were not found under $(PublishDir)runtimes\win\lib. The app would fail to run any command." />
+		<Copy SourceFiles="@(PowerShellBuiltInModule)" DestinationFiles="@(PowerShellBuiltInModule->'$(PublishDir)Modules\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+	</Target>
 
 </Project>

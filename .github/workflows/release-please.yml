@@ -134,7 +134,7 @@ jobs:
           .\LazyVM\Install.ps1
           ``````
 
-          This installs the module and the LazyVM app in ``%ProgramFiles%\LazyVM``. Start the app with ``%ProgramFiles%\LazyVM\App\LazyVM.UI.Wpf.exe``; it asks for elevation. To install a newer release over an open app, close it first.
+          This installs the module and the LazyVM app in ``%ProgramFiles%\LazyVM``. Start the app with ``%ProgramFiles%\LazyVM\App\LazyVMDashboard.exe``; it asks for elevation. To install a newer release over an open app, close it first.
 
           Or open a new PowerShell 7 window as administrator and run:
 

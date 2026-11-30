@@ -8,7 +8,7 @@ Installs LazyVM and its app from a release download.
 Copies the LazyVM module beside this script to %ProgramFiles%\LazyVM\Modules
 and adds that folder to your PSModulePath (once), so PowerShell 7 finds
 LazyVM. The LazyVM app, in App beside it, goes in %ProgramFiles%\LazyVM\App:
-start it with %ProgramFiles%\LazyVM\App\LazyVM.UI.Wpf.exe. The new app is
+start it with %ProgramFiles%\LazyVM\App\LazyVMDashboard.exe. The new app is
 copied in beside the old one, then swapped in, so an app that is running is
 kept whole: close it, and run Install.ps1 again. Without App, as in out
 from Invoke-AnalyzerAndTest.ps1 before Publish-App.ps1, only the module is
