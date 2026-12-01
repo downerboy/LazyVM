@@ -183,4 +183,3 @@ The logo is the word "LazyVM" in bold sans-serif, centered: `docs/images/logo.sv
 3. Keep it navy (`--lv-navy`). Don't recolor, stretch, rotate or add effects.
 4. Use it on light backgrounds. A dark-theme version is not made yet.
 5. Use the SVG wherever the format is accepted. Use the PNG only where SVG isn't accepted, and not above 240 px wide.
-6. Mark the first or most prominent use of the name with ™ (the README title does). Do not use ® unless the name is registered. The README's "Name and logo" section says what the license does and does not cover.
