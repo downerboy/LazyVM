@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.51.1](https://github.com/downerboy/LazyVM/compare/v6.51.0...v6.51.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* install the app when Install.ps1 -Path is a relative path ([#599](https://github.com/downerboy/LazyVM/issues/599)) ([962ccd0](https://github.com/downerboy/LazyVM/commit/962ccd0cf5967ef3a423886d6baa8c79926e9f41))
+
 ## [6.51.0](https://github.com/downerboy/LazyVM/compare/v6.50.2...v6.51.0) (2026-11-30)
 
 
