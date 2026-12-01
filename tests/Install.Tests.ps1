@@ -22,6 +22,18 @@ Describe 'Install.ps1' {
         { & $installScript -Path $path } | Should -Throw -ExpectedMessage '*There is no LazyVM module folder*./Invoke-AnalyzerAndTest.ps1 && ./src/Install.ps1 -Path out*'
     }
 
+    It 'reads a relative -Path from PowerShell''s location, not the process folder (#559)' {
+        $name = [guid]::NewGuid().ToString('N')
+        $path = New-Item -ItemType Directory -Path (Join-Path -Path $TestDrive -ChildPath $name)
+
+        Push-Location -LiteralPath $TestDrive
+        try {
+            # The error names the folder Install.ps1 looked in.
+            { & $installScript -Path $name } | Should -Throw -ExpectedMessage "*module folder in $($path.FullName). *"
+        }
+        finally { Pop-Location }
+    }
+
     It 'installs in Program Files, locked so only administrators can change it, which needs elevation (#284)' {
         $text = Get-Content -LiteralPath $installScript -Raw
 
