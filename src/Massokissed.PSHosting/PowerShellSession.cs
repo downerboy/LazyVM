@@ -153,7 +153,9 @@ public class PowerShellSession : IDisposable
         }
     }
 
-    /// <summary>The open runspace, or null before the first call. Throws once the session is closed.</summary>
+    /// <summary>
+    /// The open runspace, or null before the first call. Throws once the session is closed.
+    /// </summary>
     private Runspace? CurrentRunspace()
     {
         lock (_State)
@@ -185,6 +187,11 @@ public class PowerShellSession : IDisposable
         return await Task.Run(() => OpenRunspace(options), cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Opens a new runspace with the specified options.
+    /// </summary>
+    /// <param name="options">The options for the runspace.</param>
+    /// <returns>The opened runspace.</returns>
     private static Runspace OpenRunspace(PowerShellSessionOptions options)
     {
         var state = InitialSessionState.CreateDefault2();
