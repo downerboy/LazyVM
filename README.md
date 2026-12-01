@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/logo.svg" alt="LazyVM logo" width="240"></p>
 
-# LazyVM™
+# LazyVM
 
 > **Notice.** When this project hits beta, frequency of updates will drastically drop to, hopefully, weekly at most and the code release will not be releasing code breakage e.g. something moves some cheese, deletes some cheese, renames some cheeze and similar cheesy behavior.
 > **Alpha.** LazyVM works, and I use it myself, but much of its behaviour is still being worked on.
@@ -173,7 +173,3 @@ Each flow diagram in `docs/Diagrams.md` is drawn from one source, `docs/diagrams
 ## License
 
 LazyVM is licensed under the [Apache License 2.0](LICENSE.md). It is free to use, change and distribute, including commercially. Keep the license text and the copyright notice with copies you distribute, and state your changes.
-
-### Name and logo
-
-LazyVM™ and the LazyVM logo are unregistered trademarks of Massokissed. The license above covers the software only. It gives no right to use the LazyVM name or logo for your own product or fork, other than to say truthfully that your work is based on, or works with, LazyVM.
