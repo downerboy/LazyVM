@@ -16,3 +16,7 @@ bin/
 obj/
 .vs/
 *.user
+
+# Private design notes and personal Claude Code instructions; never published.
+Decisions.md
+CLAUDE.local.md
