@@ -688,6 +688,10 @@ if ($Uninstall) {
     return
 }
 
+# A relative -Path is meant from PowerShell's location; .NET would read it
+# from the process folder, which can differ (#559).
+$Path = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($Path)
+
 # Only version folders, as a release download and the assembled module have
 # them: in the repository, src\LazyVM holds the module's source instead (#90).
 $versionDir = Get-ChildItem -LiteralPath (Join-Path -Path $Path -ChildPath $moduleName) -Directory -ErrorAction SilentlyContinue |
