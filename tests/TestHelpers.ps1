@@ -42,6 +42,8 @@ $script:HyperVCommandStubs = [ordered]@{
     'Move-VMStorage'           = { [CmdletBinding()] param([string]$VMName, [string]$VirtualMachinePath, [string]$SnapshotFilePath, [string]$SmartPagingFilePath, [hashtable[]]$Vhds) throw "$($MyInvocation.MyCommand.Name) is a test stub; mock it ($($PSBoundParameters.Keys -join ', '))." }
     'Get-VHD'                  = { [CmdletBinding()] param([string[]]$Path) throw "$($MyInvocation.MyCommand.Name) is a test stub; mock it ($($PSBoundParameters.Keys -join ', '))." }
     'Get-VMSnapshot'           = { [CmdletBinding()] param([string[]]$VMName) throw "$($MyInvocation.MyCommand.Name) is a test stub; mock it ($($PSBoundParameters.Keys -join ', '))." }
+    'Remove-VMSnapshot'        = { [CmdletBinding(SupportsShouldProcess)] param([string[]]$VMName, [string[]]$Name, [object[]]$VMSnapshot, [switch]$IncludeAllChildSnapshots) throw "$($MyInvocation.MyCommand.Name) is a test stub; mock it ($($PSBoundParameters.Keys -join ', '))." }
+    'Resize-VHD'               = { [CmdletBinding()] param([string[]]$Path, [uint64]$SizeBytes) throw "$($MyInvocation.MyCommand.Name) is a test stub; mock it ($($PSBoundParameters.Keys -join ', '))." }
     'Set-VMDvdDrive'           = { [CmdletBinding()] param([string[]]$VMName, $ControllerNumber, $ControllerLocation, [string]$Path) throw "$($MyInvocation.MyCommand.Name) is a test stub; mock it ($($PSBoundParameters.Keys -join ', '))." }
 }
 Add-MissingCommandStub -Stub $script:HyperVCommandStubs

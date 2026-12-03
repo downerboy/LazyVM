@@ -240,7 +240,7 @@ Every command has full help, with examples: `Get-Help New-LazyVM -Full`. While t
 | `Get-LazyVMBuildPhase` | The build's phases, in order: the number `-FromPhase` takes, the name and the goal. Read-only, and needs no VM. |
 | `Get-LazyVMConfigTemplate` | The config templates `-ConfigTemplate` can use: the built-in ones and your own, each with whether it is built in and whether LazyVM keeps it up to date (`<VM>-latest`). A template file that cannot be read is left out with a warning. Read-only. |
 | `Get-LazyVM` | Lists the VMs, their state in Hyper-V, and their maintenance time and task. |
-| `Get-LazyVMDashboard` | Everything the dashboard shows for each VM: what `Get-LazyVM` lists, its Hyper-V Id (a GUID that, unlike the name, never changes), when it was created, the memory it is using, its disks and the space they take, its last maintenance run and result, its open security findings, the configuration it was first built from, its green template (`<VM>-latest`), and the build, maintenance, rebuild, restore or removal running now (with its phase) or the latest one, the latest build and the phase it stopped in, and how many of its BitLocker recovery passwords are stored and not exported yet, and when they last were. Only reads; no password is put on the row. |
+| `Get-LazyVMDashboard` | Everything the dashboard shows for each VM: what `Get-LazyVM` lists, its Hyper-V Id (a GUID that, unlike the name, never changes), when it was created, the memory it is using, its disks and the space they take, its last maintenance run and result, its open security findings, the configuration it was first built from, its green template (`<VM>-latest`), and the build, maintenance, rebuild, restore, disk resize or removal running now (with its phase) or the latest one, the latest build and the phase it stopped in, and how many of its BitLocker recovery passwords are stored and not exported yet, and when they last were. Only reads; no password is put on the row. |
 | `Get-LazyVMSetting` | Every setting as the VM uses it, where the value came from, and what it does. `-Setting Mem*` narrows it. |
 | `Set-LazyVMCredential` | Stores the administrator account LazyVM uses inside the VM. |
 | `Get-LazyVMCredential` | Gets it. `-AsPlainText` shows the password, and `-ToClipboard` puts it on the clipboard for VMConnect's sign-in box. `-RecoveryPassword` shows the BitLocker recovery password of each disk. |
@@ -261,11 +261,12 @@ Every command has full help, with examples: `Get-Help New-LazyVM -Full`. While t
 | `Invoke-LazyVMRebuild` | The full cycle: capture, retire the old VM, build a new one, restore, verify. `-SkipCapture` reuses the last capture. |
 | `Invoke-LazyVMMaintenance` | What the scheduled task runs. Not usually run by hand. |
 | `Register-LazyVMMaintenance` | Schedules the VM's daily maintenance, or schedules it again. |
-| `Start-LazyVMMaintenance -Name DevBox` | Runs the VM's maintenance now: starts its scheduled task, so it runs exactly as the nightly run does, and returns at once. Starts nothing while a build, maintenance, rebuild, restore or removal of the VM is running, or when maintenance is not scheduled. |
+| `Start-LazyVMMaintenance -Name DevBox` | Runs the VM's maintenance now: starts its scheduled task, so it runs exactly as the nightly run does, and returns at once. Starts nothing while a build, maintenance, rebuild, restore, disk resize or removal of the VM is running, or when maintenance is not scheduled. |
+| `Resize-LazyVMDisk -Disk OS -SizeGB 250` | Makes one of the VM's disks (`OS`, `SQL`, `DevDrive` or `User`) bigger, and its volume in Windows with it. Deletes all the VM's checkpoints first, which cannot be undone. See [Making a disk bigger](#making-a-disk-bigger). |
 | `Get-LazyVMRemovalPlan -Name DevBox` | What `Remove-LazyVM` would delete, with sizes, what it would keep and why, and the disks with your own work that go too, as an object. Only reads. |
 | `Remove-LazyVM` | Deletes the VM and everything created for it ([section 10](#removing-a-vm)). |
 
-Commands that change something support `-WhatIf`, to see what would happen without doing it, and `-Confirm`. `Invoke-LazyVMMaintenance -WhatIf` reads the VM's evaluation and says whether the run would only do the daily checks, rearm, rebuild, or build the VM, without starting a VM that is off. The ones that cannot be undone (`Remove-LazyVM`, `Restore-LazyVMTooling`, `Restore-LazyVMState`, `Invoke-LazyVMRebuild`) ask before acting; `-Force` skips the question.
+Commands that change something support `-WhatIf`, to see what would happen without doing it, and `-Confirm`. `Invoke-LazyVMMaintenance -WhatIf` reads the VM's evaluation and says whether the run would only do the daily checks, rearm, rebuild, or build the VM, without starting a VM that is off. The ones that cannot be undone (`Remove-LazyVM`, `Restore-LazyVMTooling`, `Restore-LazyVMState`, `Invoke-LazyVMRebuild`, `Resize-LazyVMDisk`) ask before acting; `-Force` skips the question.
 
 Get commands return objects, so they work with the rest of PowerShell:
 
@@ -846,6 +847,26 @@ Get-LazyVMSetting -Name DevBox | Where-Object Source -ne 'DevBox\Config\VM.json'
 
 Most settings are applied when a VM is built: changing `vCPU` or `MemMaxGB` in its `VM.json` does nothing to the running VM until it is rebuilt. The other way round, a change made in Hyper-V Manager to the processors, memory, disk sizes or switch is recorded in `VM.json` by the next maintenance run or rebuild, so a rebuild keeps it. Changes you make inside the VM to its tooling, environment, firewall rules, scheduled tasks, SQL logins and application settings are recorded every night too ([section 5](#5-the-90-day-cycle)).
 
+### Making a disk bigger
+
+When C: or a data disk runs low on space, grow the disk with `Resize-LazyVMDisk`. Try it with `-WhatIf` first: it checks everything and lists what would happen, and changes nothing.
+
+```powershell
+Resize-LazyVMDisk -Name DevBox -Disk OS -SizeGB 250 -WhatIf
+Resize-LazyVMDisk -Name DevBox -Disk OS -SizeGB 250
+```
+
+`-Disk` is `OS`, `SQL`, `DevDrive` or `User`. A disk only grows: a size not bigger than it is now is refused. Here is what happens:
+
+1. **Checks.** The VM has that disk and it is attached; the new size is bigger and fits its setting in `VM.json`; the host's drive has room to merge the checkpoints; and while the VM is running, the disk is on its SCSI controller, as on every VM LazyVM builds. Otherwise shut the VM down first.
+2. **Checkpoints go.** Hyper-V cannot resize a disk that has checkpoints, and maintenance keeps some all the time. So all the VM's checkpoints are deleted, on every one of its disks, and Hyper-V merges them into the disks. **After that the VM cannot go back to any of them**: `Restore-LazyVMTooling` loses its restore points. They are listed, with their dates, before you are asked to confirm. To keep a copy you can go back to, export the VM first: `Export-VM -Name DevBox -Path E:\Exports`.
+3. **The disk grows**, and `VM.json` and the `<VM>-latest` config template record its new size straight away.
+4. **Windows uses the new space.** On the OS disk, the recovery partition is moved to the end of the disk and C: is extended, as every build and maintenance run does. A data disk is found by its GPT disk GUID and its volume is extended; if that fails it is tried once more. A VM that is off is started for this, then shut down again.
+
+The run holds the VM's run lock, so it is refused while a build, maintenance, rebuild, restore or removal of the VM runs, and maintenance cannot start in the middle of it. Everything it does goes in the VM's log.
+
+If C: cannot be extended, the safety checkpoint taken just before is kept and the error gives the `Restore-VMSnapshot` command that goes back to it. While that checkpoint is there, `Resize-LazyVMDisk` and maintenance leave C: alone: put the VM right, then delete the checkpoint. If a data disk's volume cannot be extended, the disk keeps its new size and the error says how to extend the volume by hand: in the VM, open Disk Management, right-click the volume and choose **Extend Volume**.
+
 ### The settings most worth knowing
 
 `Get-LazyVMSetting` lists them all, with descriptions. These are the ones that most often need changing.
@@ -1201,6 +1222,7 @@ The log is the first place to look: `D:\DevVM\DevBox\Logs\DevBox.log`. Every lin
 | The scheduled task never runs, or `LastTaskResult` is 1 | Check `Get-LazyVM` shows it registered, and read the log. It runs as SYSTEM and loads the module from `%ProgramFiles%\LazyVM\Modules`; it needs a stored credential, and the LazyVM folder locked to you and SYSTEM (`Set-LazyVMRoot -Path <folder>` locks it again). |
 | The Dev Drive is not trusted | Run `fsutil devdrv enable` then `fsutil devdrv trust W:` in the VM as administrator. Trust does not survive a rebuild by design, and phase 7 normally reapplies it. |
 | "The SQL data disk was not found in the guest" (or the Dev Drive disk) | No disk in the VM matches what `VM.json` records for it, so nothing was formatted. Check in Hyper-V Manager that the `.vhdx` file is attached to the VM's SCSI controller 0. If you replaced the disk on purpose, clear its `...Guid` and `...ScsiLocation` settings in `VM.json` and run the build again. |
+| Windows in the VM warns that C: or another drive is low on space | Grow the disk with `Resize-LazyVMDisk`, which also deletes the checkpoints that stop Hyper-V resizing it ([Making a disk bigger](#making-a-disk-bigger)). |
 | The Dev Drive came back as NTFS | The designation was refused on this disk. The volume still works and still persists; only the ReFS speed-ups are missing. The log records the exact refusal. |
 | "This host has several VMs" | Add `-Name` and the VM's name. |
 | "Could not take the checkpoint, so the changes were NOT recorded" | Hyper-V refused the checkpoint, most often over access to a disk's folder. The log carries Hyper-V's own message. Run `Save-LazyVMTooling` to try again; nothing is lost. |

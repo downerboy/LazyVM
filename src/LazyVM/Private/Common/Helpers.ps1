@@ -98,6 +98,30 @@ function Get-FreeSpaceGB {
     return [math]::Round($drive.FreeSpace / 1GB, 1)
 }
 
+function Assert-FreeSpace {
+    <#
+      Stops when the drive that holds $Path has less than $Bytes free for
+      $What, saying to make room and run $Command again. When the free
+      space cannot be read, says so and goes on: the work itself then fails
+      cleanly if the drive fills.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][long]$Bytes,
+        [Parameter(Mandatory)][string]$What,
+        [Parameter(Mandatory)][string]$Command
+    )
+
+    $freeGB = Get-FreeSpaceGB -Path $Path
+    if ($freeGB -lt 0) {
+        Write-LogEntry "Could not read the free space on the drive of $Path; $What needs $(Format-Size $Bytes)" 'WARN'
+        return
+    }
+    if ($freeGB * 1GB -lt $Bytes) {
+        throw "Not enough free space for $($What): it needs $(Format-Size $Bytes) free on the drive of $Path, and $freeGB GB is free. Make room, then run $Command again."
+    }
+}
+
 function Format-Size {
     <# Bytes as a readable size: 4.2 MB rather than 0 GB. #>
     param([Parameter(Mandatory)][double]$Bytes)

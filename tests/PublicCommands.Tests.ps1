@@ -471,6 +471,51 @@ Describe 'Restore-LazyVMTooling' {
     }
 }
 
+Describe 'Resize-LazyVMDisk' {
+    BeforeEach {
+        Mock -ModuleName $module Assert-Administrator { }
+        # GetNewClosure keeps only this block's own variables.
+        $vm = $testVM
+        Mock -ModuleName $module Initialize-CommandRun { $vm }.GetNewClosure()
+        Mock -ModuleName $module Complete-CommandRun { }
+        Mock -ModuleName $module Write-LogEntry { }
+        Mock -ModuleName $module Get-DiskResizePlan { [pscustomobject]@{ Disk = 'OS'; Label = 'OS disk'; NewBytes = 250GB; Checkpoints = @('x') } }
+        Mock -ModuleName $module Write-DiskResizePlan { }
+        Mock -ModuleName $module Invoke-DiskResize { }
+    }
+
+    It 'checks and lists everything, and changes nothing, with -WhatIf' {
+        Mock -ModuleName $module Undo-VMRunRecord { }
+
+        Resize-LazyVMDisk -Name Alpha -Disk OS -SizeGB 250 -WhatIf
+
+        Should -Invoke -ModuleName $module Get-DiskResizePlan -Times 1 -Exactly -ParameterFilter { $Disk -eq 'OS' -and $SizeGB -eq 250 }
+        Should -Invoke -ModuleName $module Write-DiskResizePlan -Times 1 -Exactly
+        Should -Invoke -ModuleName $module Invoke-DiskResize -Times 0 -Exactly
+        Should -Invoke -ModuleName $module Initialize-CommandRun -Times 1 -Exactly -ParameterFilter { -not $Exclusive }
+        # The branch a "No" to the question takes, too: no run is recorded.
+        Should -Invoke -ModuleName $module Undo-VMRunRecord -Times 1 -Exactly
+    }
+
+    It 'holds the VM''s run lock as Resize, so maintenance cannot take a checkpoint in the middle of it' {
+        Resize-LazyVMDisk -Name Alpha -Disk OS -SizeGB 250 -Force
+
+        Should -Invoke -ModuleName $module Initialize-CommandRun -Times 1 -Exactly -ParameterFilter { $Exclusive -and -not $SkipWhenBusy -and $Title -eq 'Resize' }
+        Should -Invoke -ModuleName $module Invoke-DiskResize -Times 1 -Exactly
+    }
+
+    It 'asks before changing anything, as a High impact command' {
+        (Get-Command Resize-LazyVMDisk).ScriptBlock.Attributes.Where({ $_ -is [System.Management.Automation.CmdletBindingAttribute] }).ConfirmImpact | Should -Be 'High'
+    }
+
+    It 'offers exactly the disks it knows how to find' {
+        $offered = (Get-Command Resize-LazyVMDisk).Parameters['Disk'].Attributes.Where({ $_ -is [System.Management.Automation.ValidateSetAttribute] }).ValidValues
+        $known = InModuleScope $module { @($script:ResizableDisks.Keys) }
+
+        $offered | Should -Be $known
+    }
+}
+
 Describe 'Get-LazyVMSetting' {
     BeforeEach {
         $root = New-TestRoot -VMs 'Alpha'

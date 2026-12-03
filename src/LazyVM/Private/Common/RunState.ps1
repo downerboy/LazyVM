@@ -67,7 +67,7 @@ function Test-SharingViolation {
 function Enter-VMRun {
     <#
       Takes the VM's run lock for this process's $Command (Build,
-      Maintenance, Rebuild, Restore or Remove) and records it as running.
+      Maintenance, Rebuild, Restore, Remove or Resize) and records it as running.
       False, writing nothing, when another run holds it. Runs never nest (maintenance runs
       a rebuild inside its own run), so a run started inside another one in
       this process is refused the same way, and the outer run's lock and
@@ -353,6 +353,7 @@ function Get-VMRunCommandText {
         'Rebuild' { 'A rebuild' }
         'Restore' { 'A restore' }
         'Remove' { 'A removal' }
+        'Resize' { 'A disk resize' }
         default { $Unknown }
     }
 }

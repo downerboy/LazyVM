@@ -9,7 +9,7 @@ One diagram per thing you do with LazyVM. Each shows the calls in order down the
 - **Blue arrows** are calls, numbered in the order they run.
 - **Dashed orange arrows** are data, numbered D1, D2 and so on. An arrow into a call is data read; an arrow out of it is data written.
 - Host paths are relative to the LazyVM folder (`HKCU:\SOFTWARE\LazyVM` `Root`), for example `D:\DevVM`. Inside the VM, `D:` is the SQL data disk, `W:` is the Dev Drive and `U:` is the User disk.
-- Every command that works on one VM runs inside `Invoke-CommandRun`: it starts with `Initialize-CommandRun`, which builds the VM context and opens the log, and ends with `Complete-CommandRun`, which closes the guest session and the log. A build, maintenance, a rebuild and a restore (`Restore-LazyVMTooling`) also hold the VM's run lock, `<VM>\Config\Run.lock`, from the start of the run to its end, so only one of them changes a VM at a time; the one holding it records in `Run.json` what is running, its phase and how it ended (`RunState.ps1`). `Remove-LazyVM` holds it too, until the Hyper-V VM is gone and just before the folder that holds it is deleted. A restore or removal you do not confirm leaves `Run.json` as it was. `Stop-LazyVMBuild` asks a running build to stop by writing `<VM>\Config\Run.stop`, which the build checks for between phases, between steps and in `Wait-Until`. `Show-LazyVM`, `Set-LazyVMRoot`, `Convert-LazyVMInstallation`, `New-LazyVM`, `Export-LazyVMTemplate`, `Export-LazyVMRecoveryKey`, `Get-LazyVM`, `Get-LazyVMBuildPhase`, `Get-LazyVMConfigTemplate`, `Get-LazyVMDashboard`, `Get-LazyVMLog`, `Get-LazyVMRecoveryKey`, `Get-LazyVMRemovalPlan`, `Get-LazyVMSecurityFinding`, `Get-LazyVMSetting`, `Get-LazyVMCredential`, `Start-LazyVMMaintenance`, `Stop-LazyVMBuild` and `Test-LazyVM` do not.
+- Every command that works on one VM runs inside `Invoke-CommandRun`: it starts with `Initialize-CommandRun`, which builds the VM context and opens the log, and ends with `Complete-CommandRun`, which closes the guest session and the log. A build, maintenance, a rebuild, a restore (`Restore-LazyVMTooling`) and a disk resize (`Resize-LazyVMDisk`) also hold the VM's run lock, `<VM>\Config\Run.lock`, from the start of the run to its end, so only one of them changes a VM at a time; the one holding it records in `Run.json` what is running, its phase and how it ended (`RunState.ps1`). `Remove-LazyVM` holds it too, until the Hyper-V VM is gone and just before the folder that holds it is deleted. A restore, resize or removal you do not confirm leaves `Run.json` as it was. `Stop-LazyVMBuild` asks a running build to stop by writing `<VM>\Config\Run.stop`, which the build checks for between phases, between steps and in `Wait-Until`. `Show-LazyVM`, `Set-LazyVMRoot`, `Convert-LazyVMInstallation`, `New-LazyVM`, `Export-LazyVMTemplate`, `Export-LazyVMRecoveryKey`, `Get-LazyVM`, `Get-LazyVMBuildPhase`, `Get-LazyVMConfigTemplate`, `Get-LazyVMDashboard`, `Get-LazyVMLog`, `Get-LazyVMRecoveryKey`, `Get-LazyVMRemovalPlan`, `Get-LazyVMSecurityFinding`, `Get-LazyVMSetting`, `Get-LazyVMCredential`, `Start-LazyVMMaintenance`, `Stop-LazyVMBuild` and `Test-LazyVM` do not.
 - A call that happens only in some cases says so in its box. **Also runs** lists the functions a step calls for its work.
 
 ## Contents
@@ -17,7 +17,7 @@ One diagram per thing you do with LazyVM. Each shows the calls in order down the
 - Install: [Install from the repository](#install-from-repo), [Install from a release](#install-from-release), [Uninstall](#uninstall), [Move a machine-wide install to your account](#convert-installation)
 - Set up: [Show LazyVM and its commands](#show), [Choose the LazyVM folder](#set-root), [Create a VM profile without building](#new-profile), [Store the guest account](#set-credential)
 - Build: [Build a VM](#build), [List the build phases](#build-phases), [Stop a running build](#stop-build)
-- Maintain: [Daily maintenance](#maintenance), [Schedule maintenance again](#register-maintenance), [Run maintenance now](#start-maintenance), [Rebuild a VM](#rebuild)
+- Maintain: [Daily maintenance](#maintenance), [Schedule maintenance again](#register-maintenance), [Run maintenance now](#start-maintenance), [Rebuild a VM](#rebuild), [Make a disk bigger](#resize-disk)
 - Tooling: [Record tooling now](#tooling-record), [See installed tooling](#tooling-view), [List tooling restore points](#restore-points), [Return to an earlier tooling version](#tooling-revert)
 - State: [Capture state](#capture), [Restore state](#restore)
 - Templates: [List the config templates](#config-templates), [Save a VM as a config template](#export-template)
@@ -550,6 +550,38 @@ Called by: `Invoke-LazyVMMaintenance` (no rearms left,, or the rearm failed).
    - Writes D18, known-good baseline, under a lock: <VM>\Config\ (SecurityBaseline.json)
 13. `Remove-RetiredVM` (Maintenance, called by Invoke-Rebuild): only when the build had no problems and verification passed; otherwise the old disk is kept and the log says how to roll back
    - Writes D19, disk space reclaimed: <VM>\ (Disks\<VM>-OS.retired-<stamp>.vhdx,, Virtual Machines.retired-<stamp>\, deleted (DeleteRetiredDiskOnSuccess))
+
+<a id="resize-disk"></a>
+
+## Make a disk bigger
+
+`Resize-LazyVMDisk` `-Name <VM>` `-Disk OS | SQL | DevDrive | User` `-SizeGB <GB>` `-WhatIf  (checks and lists)` `-Force  (optional)`
+
+Grows one of the VM's disks and the volume on it. Deletes ALL the VM's checkpoints first, because Hyper-V cannot resize a disk that has them, after listing them and asking. Holds the run lock as a Resize, so maintenance cannot take a checkpoint in the middle of it.
+
+![Make a disk bigger: call order and data flow](diagrams/resize-disk.svg)
+
+1. `Initialize-CommandRun` (Common): builds the VM context and opens the log
+   - Reads D1, settings, VM profile, guest user name: VM context sources (HKCU:\SOFTWARE\LazyVM  Root, Shared\Config\LazyVM.Settings.json, <VM>\Config\VM.json, <VM>\Credentials\guest.cred)
+   - Writes D2, run log: <VM>\Logs\ (<VM>.log  (appended))
+2. `Get-DiskResizePlan` (Host): changes nothing; stops if the disk cannot grow, the host lacks room, or a failed C: expansion left its checkpoint
+   - Also runs `Get-DiskChain`, `Get-ExpansionCheckpoint`, `Get-SettingsSchema`, `Assert-FreeSpace`
+   - Reads D3, the disk and checkpoints: Hyper-V (<VM>'s disks and their size, its checkpoints, the host drive's free space)
+3. `Write-DiskResizePlan` (Host): before you confirm: lists each checkpoint, says the VM cannot go back to any of them, and how to export it first
+   - Writes D4, what will happen: Log and screen (sizes now and to be, checkpoints to delete)
+4. `Remove-VMCheckpointForResize` (Host, called by Invoke-DiskResize): after you confirm; waits until no disk is an .avhdx, up to an hour
+   - Also runs `Wait-Until`
+   - Writes D5, checkpoints merged: <VM>\Checkpoints\ (every checkpoint deleted, merged into the disks)
+5. `Resize-VHD` (Hyper-V, called by Invoke-DiskResize): online when the disk is on SCSI; if it fails, the disk is as it was
+   - Writes D6, disk grown: <VM>\Disks\ (<VM>-<disk>.vhdx  (new size))
+6. `Save-VMHardware` (Host, called by Invoke-DiskResize): records the new size before the guest step, so it is right even if that fails
+   - Writes D7, new size recorded: <VM>\Config\ (VM.json  <disk>SizeGB, History\VM-<stamp>.json)
+   - Writes D8, template follows: Shared\Templates\ (<VM>-latest.json)
+7. `Open-GuestSession` (Guest, called by Invoke-DiskResize): starts the VM if it is off, and Stop-GuestGracefully shuts it down again at the end
+   - Also runs `Stop-GuestGracefully`
+8. `Expand-GuestDiskVolume` (Host, called by Invoke-DiskResize): OS disk: as maintenance does it, then checked; a data disk: found by its GPT disk GUID, tried twice, then says how to do it by hand
+   - Also runs `Expand-GuestSystemDrive`, `Get-ExpansionCheckpoint`, `Invoke-GuestScript`, `Get-OSDiskPlanScript`, `Get-DataVolumeExpandScript`
+   - Writes D9, volume extended: Guest Windows (C:, D:, W: or U: up to the end of its disk)
 
 <a id="tooling-record"></a>
 

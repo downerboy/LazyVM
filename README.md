@@ -119,6 +119,7 @@ Type `LazyVM` on its own to see the installed version, the LazyVM folder and the
 | `Save-LazyVMState` / `Restore-LazyVMState`                | Captures the VM's state to the host, and puts it back.                                                 |
 | `Invoke-LazyVMRebuild`                                      | Rebuilds the VM from scratch, keeping your work.                                                       |
 | `Invoke-LazyVMMaintenance` / `Register-LazyVMMaintenance` | The daily maintenance run, and scheduling it.                                                          |
+| `Resize-LazyVMDisk`                                         | Makes one of the VM's disks bigger, and its volume in Windows with it. Deletes its checkpoints first, after asking. |
 | `Get-LazyVMRemovalPlan` / `Remove-LazyVM`                 | Lists what deleting a VM removes and keeps, and deletes it. `-WhatIf` lists it all first.            |
 
 Commands that change something support `-WhatIf` and `-Confirm`.
