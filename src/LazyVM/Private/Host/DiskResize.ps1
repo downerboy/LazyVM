@@ -143,6 +143,11 @@ function Remove-VMCheckpointForResize {
     foreach ($tree in @($checkpoints | Where-Object { -not $_.ParentSnapshotId })) {
         Remove-VMSnapshot -VMSnapshot $tree -IncludeAllChildSnapshots -Confirm:$false -ErrorAction Stop
     }
+    # One left would keep its .avhdx, and the wait below would only run out.
+    $left = @(Get-VMSnapshot -VMName $VM.Name -ErrorAction Stop)
+    if ($left.Count -gt 0) {
+        throw "$($left.Count) checkpoint(s) of '$($VM.Name)' were still there after deleting them: $(($left | ForEach-Object { "'$($_.Name)'" }) -join ', '). Nothing was resized. Delete them in Hyper-V Manager, then run Resize-LazyVMDisk again."
+    }
 
     $timeout = [timespan]::FromMinutes($script:CheckpointMergeTimeoutMinutes)
     $merged = Wait-Until -Activity 'Merging the checkpoints' -Timeout $timeout -Interval ([timespan]::FromSeconds(15)) -NoThrow -Condition {
@@ -178,7 +183,10 @@ function Invoke-DiskResize {
     # Before the guest step, so VM.json is right even when that fails.
     $null = Save-VMHardware -VM $VM
 
-    $started = Open-GuestSession -VM $VM -Purpose "extend the $($Plan.Label)'s volume"
+    try { $started = Open-GuestSession -VM $VM -Purpose "extend the $($Plan.Label)'s volume" }
+    catch {
+        throw "The $($Plan.Label) is now $(Format-Size $Plan.NewBytes), but '$($VM.Name)' could not be reached to extend its volume: $($_.Exception.Message) For C:, the next maintenance run does it. For a data disk, in the VM open Disk Management (diskmgmt.msc), right-click its volume and choose Extend Volume."
+    }
     try { Expand-GuestDiskVolume -VM $VM -Plan $Plan }
     finally {
         if ($started) { Stop-GuestGracefully -VM $VM }

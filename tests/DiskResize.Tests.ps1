@@ -144,7 +144,8 @@ Describe 'Remove-VMCheckpointForResize' {
     BeforeEach {
         $vm = New-ResizeTestVM
         Mock -ModuleName $module Write-LogEntry { }
-        Mock -ModuleName $module Remove-VMSnapshot { }
+        # Hyper-V's own Remove-VMSnapshot accepts only a real VMSnapshot.
+        Mock -ModuleName $module Remove-VMSnapshot { } -RemoveParameterType VMSnapshot
     }
 
     It 'does nothing when the VM has no checkpoints' {
@@ -158,7 +159,9 @@ Describe 'Remove-VMCheckpointForResize' {
     It 'deletes every checkpoint tree, then waits until no disk is a checkpoint file' {
         $root = New-TestCheckpoint -Name 'Tooling 20261124-020000' -Created '2026-11-24'
         $child = New-TestCheckpoint -Name 'Tooling 20261128-020000' -Created '2026-11-28' -Parent ([guid]::NewGuid())
-        Mock -ModuleName $module Get-VMSnapshot { @($root, $child) }.GetNewClosure()
+        $script:asked = 0
+        # Before the deletion, then after it.
+        Mock -ModuleName $module Get-VMSnapshot { $script:asked++; if ($script:asked -eq 1) { @($root, $child) } else { @() } }.GetNewClosure()
         Mock -ModuleName $module Get-VMHardDiskDrive { @([pscustomobject]@{ Path = 'D:\VM\Alpha-OS.vhdx' }) }
 
         InModuleScope $module -Parameters @{ VM = $vm } { param($VM) Remove-VMCheckpointForResize -VM $VM }
@@ -167,8 +170,17 @@ Describe 'Remove-VMCheckpointForResize' {
         Should -Invoke -ModuleName $module Write-LogEntry -ParameterFilter { $Level -eq 'OK' -and $Message -like '*merged*' }
     }
 
-    It 'stops, resizing nothing, when the merge has not finished in time' {
+    It 'stops at once, naming them, when checkpoints are still there after deleting them, rather than wait for a merge that never comes' {
         Mock -ModuleName $module Get-VMSnapshot { @(New-TestCheckpoint -Name 'Tooling 20261124-020000' -Created '2026-11-24') }
+        Mock -ModuleName $module Wait-Until { $true }
+
+        { InModuleScope $module -Parameters @{ VM = $vm } { param($VM) Remove-VMCheckpointForResize -VM $VM } } | Should -Throw -ExpectedMessage "*'Tooling 20261124-020000'*Nothing was resized*"
+        Should -Invoke -ModuleName $module Wait-Until -Times 0 -Exactly
+    }
+
+    It 'stops, resizing nothing, when the merge has not finished in time' {
+        $script:asked = 0
+        Mock -ModuleName $module Get-VMSnapshot { $script:asked++; if ($script:asked -eq 1) { @(New-TestCheckpoint -Name 'Tooling 20261124-020000' -Created '2026-11-24') } else { @() } }
         Mock -ModuleName $module Wait-Until { $null }
 
         { InModuleScope $module -Parameters @{ VM = $vm } { param($VM) Remove-VMCheckpointForResize -VM $VM } } | Should -Throw -ExpectedMessage '*still merging*Nothing was resized*'
@@ -278,6 +290,14 @@ Describe 'Invoke-DiskResize' {
         { InModuleScope $module -Parameters @{ VM = $vm; Plan = $plan } { param($VM, $Plan) Invoke-DiskResize -VM $VM -Plan $Plan } } | Should -Throw -ExpectedMessage '*is as it was*'
         Should -Invoke -ModuleName $module Save-VMHardware -Times 0 -Exactly
         Should -Invoke -ModuleName $module Expand-GuestDiskVolume -Times 0 -Exactly
+    }
+
+    It 'says the disk is bigger already, and how to finish, when the guest cannot be reached' {
+        Mock -ModuleName $module Open-GuestSession { throw 'the guest was not ready' }
+
+        { InModuleScope $module -Parameters @{ VM = $vm; Plan = $plan } { param($VM, $Plan) Invoke-DiskResize -VM $VM -Plan $Plan } } |
+            Should -Throw -ExpectedMessage '*is now 250*the guest was not ready*Extend Volume*'
+        Should -Invoke -ModuleName $module Save-VMHardware -Times 1 -Exactly
     }
 
     It 'shuts the VM down again when it started it to extend the volume' {

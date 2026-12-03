@@ -372,6 +372,7 @@ Describe 'Invoke-CommandRun -Exclusive' {
     It 'names a <Command> that holds the lock as <Expected> when it refuses another run (#453)' -ForEach @(
         @{ Command = 'Restore'; Expected = 'A restore' }
         @{ Command = 'Remove'; Expected = 'A removal' }
+        @{ Command = 'Resize'; Expected = 'A disk resize' }
     ) {
         $null = Set-TestRunState $vm @(@{ Command = $Command; Status = 'Running'; Started = '2026-11-17T02:00:00+00:00'; ProcessId = 42 })
         $other = Lock-TestRun $vm
