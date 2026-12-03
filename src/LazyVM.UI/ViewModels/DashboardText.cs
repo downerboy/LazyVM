@@ -34,6 +34,7 @@ internal static class DashboardText
             "Rebuild" => "A rebuild",
             "Remove" => "A delete",
             "Restore" => "A restore of the tooling",
+            "Resize" => "A disk resize",
             _ => "A run",
         };
     }

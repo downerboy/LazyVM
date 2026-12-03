@@ -35,6 +35,7 @@
         'New-LazyVM'
         'Register-LazyVMMaintenance'
         'Remove-LazyVM'
+        'Resize-LazyVMDisk'
         'Restore-LazyVMState'
         'Restore-LazyVMTooling'
         'Revoke-LazyVMSecurityFinding'

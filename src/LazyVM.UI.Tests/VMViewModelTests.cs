@@ -985,7 +985,8 @@ public sealed class VMViewModelTests : IDisposable
     [Theory]
     [InlineData("Remove", "A delete of DevBox is running now.")]
     [InlineData("Restore", "A restore of the tooling of DevBox is running now.")]
-    public async Task TheRunNote_NamesADeleteOrARestore(string command, string said)
+    [InlineData("Resize", "A disk resize of DevBox is running now.")]
+    public async Task TheRunNote_NamesARunOtherThanABuild(string command, string said)
     {
         var vm = await Loaded(Sample.VM() with
         {

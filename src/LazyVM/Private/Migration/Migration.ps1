@@ -208,28 +208,6 @@ function Get-FolderSize {
     return [long]$sum
 }
 
-function Assert-FreeSpace {
-    <#
-      Stops when the drive that holds $Path has less than $Bytes free for
-      $What. When the free space cannot be read, says so and goes on: the
-      copy itself then fails cleanly if the drive fills.
-    #>
-    param(
-        [Parameter(Mandatory)][string]$Path,
-        [Parameter(Mandatory)][long]$Bytes,
-        [Parameter(Mandatory)][string]$What
-    )
-
-    $freeGB = Get-FreeSpaceGB -Path $Path
-    if ($freeGB -lt 0) {
-        Write-LogEntry "Could not read the free space on the drive of $Path; $What needs $(Format-Size $Bytes)" 'WARN'
-        return
-    }
-    if ($freeGB * 1GB -lt $Bytes) {
-        throw "Not enough free space for $($What): it needs $(Format-Size $Bytes) free on the drive of $Path, and $freeGB GB is free. Make room, then run Convert-LazyVMInstallation again."
-    }
-}
-
 function Get-VMMoveSize {
     <# The bytes Hyper-V copies to move a VM: the disks being moved, and its configuration and checkpoint files. #>
     [OutputType([long])]
@@ -288,7 +266,7 @@ function Move-LegacyVMStorage {
         if ($move.Count -eq 0) { continue }
 
         $needed = Get-VMMoveSize -Machine $machine -Vhds $vhds
-        Assert-FreeSpace -Path $NewRoot -Bytes $needed -What "Hyper-V's copy of $($machine.Name)"
+        Assert-FreeSpace -Path $NewRoot -Bytes $needed -What "Hyper-V's copy of $($machine.Name)" -Command 'Convert-LazyVMInstallation'
         Write-LogEntry "Moving $($machine.Name)'s files to $NewRoot with Hyper-V ($(Format-Size $needed)); the VM keeps running..." 'INFO'
         Move-VMStorage -VMName $machine.Name @move -ErrorAction Stop
         Write-LogEntry "Moved $($machine.Name)'s files" 'OK'
@@ -408,7 +386,7 @@ function Move-LegacyFile {
     $files = @(Get-ChildItem -LiteralPath $OldRoot -Recurse -File -Force)
     # On the same drive a move only renames; to another it copies.
     if (-not ([IO.Path]::GetPathRoot($OldRoot)).Equals([IO.Path]::GetPathRoot($NewRoot), [StringComparison]::OrdinalIgnoreCase)) {
-        Assert-FreeSpace -Path $NewRoot -Bytes ([long]($files | Measure-Object -Property Length -Sum).Sum) -What "the files in $OldRoot"
+        Assert-FreeSpace -Path $NewRoot -Bytes ([long]($files | Measure-Object -Property Length -Sum).Sum) -What "the files in $OldRoot" -Command 'Convert-LazyVMInstallation'
     }
     foreach ($file in $files) {
         $target = ConvertTo-NewRootPath -Path $file.FullName -OldRoot $OldRoot -NewRoot $NewRoot
