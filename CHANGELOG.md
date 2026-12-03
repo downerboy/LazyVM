@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.52.0](https://github.com/downerboy/LazyVM/compare/v6.51.1...v6.52.0) (2026-12-03)
+
+
+### Features
+
+* add Resize-LazyVMDisk to grow a VM's disk ([#602](https://github.com/downerboy/LazyVM/issues/602)) ([e5384e2](https://github.com/downerboy/LazyVM/commit/e5384e22909fb06185148280154013cf2a4f72cf))
+
 ## [6.51.1](https://github.com/downerboy/LazyVM/compare/v6.51.0...v6.51.1) (2026-12-01)
 
 
