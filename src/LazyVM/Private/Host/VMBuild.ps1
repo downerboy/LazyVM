@@ -115,12 +115,14 @@ function Start-VMFromInstallMedia {
       seconds; with no key pressed it falls through to the empty OS disk and
       stops at "No operating system was loaded". An unattended build has
       nobody at the console, so Enter is pressed here, through the VM's
-      virtual keyboard, for the first seconds after power-on. A press that
-      lands after the prompt has gone does nothing.
+      virtual keyboard, for the first seconds after power-on. The prompt lasts
+      about 5 seconds, so the presses stop well before Windows Setup's window
+      can be showing: an Enter that reaches Setup can press its cancel button
+      and stop the build at "Cancel installation?" (#605).
     #>
     param(
         [Parameter(Mandatory)][VMContext]$VM,
-        [int]$Seconds = 15
+        [int]$Seconds = 8
     )
 
     Start-VM -Name $VM.Name | Out-Null
