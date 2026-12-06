@@ -48,11 +48,6 @@ public class LazyVMRemovalRunner(SessionPool<Guid> sessions, RemovalLauncher lau
     /// <summary>Reads one <c>LazyVM.RemovalPlan</c> object. A size that cannot be read counts as 0.</summary>
     internal static RemovalPlan LazyVMRemovalPlan(PSObject plan)
     {
-        static long Size(PSObject source, string name)
-        {
-            return (long)(source.Read<double?>(name, name, []) ?? 0);
-        }
-
         return new()
         {
             Name = plan.PropertyText("Name"),
@@ -66,5 +61,10 @@ public class LazyVMRemovalRunner(SessionPool<Guid> sessions, RemovalLauncher lau
                 .Select(disk => new WorkDisk(disk.PropertyText("Name"), disk.PropertyText("Path"), Size(disk, "Size"), disk.PropertyText("Advice")))
                 .ToList(),
         };
+    }
+
+    private static long Size(PSObject source, string name)
+    {
+        return (long)(source.Read<double?>(name, name, []) ?? 0);
     }
 }

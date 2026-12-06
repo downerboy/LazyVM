@@ -12,7 +12,11 @@ namespace Massokissed.PSHosting;
 /// </summary>
 public abstract class PowerShellCommandRunner
 {
-    /// <summary>A runner; it gets the session each command runs in from where it derives, such as a <see cref="SessionPool{TKey}"/>.</summary>
+    /// <summary>
+    /// A runner; it gets the session each command runs in
+    /// from where it derives, such as a
+    /// <see cref="SessionPool{TKey}"/>.
+    /// </summary>
     protected PowerShellCommandRunner()
     {
     }
