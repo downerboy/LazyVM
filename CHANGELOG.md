@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.52.1](https://github.com/downerboy/LazyVM/compare/v6.52.0...v6.52.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* press Enter for 8 seconds, not 15, when booting Windows Setup ([#609](https://github.com/downerboy/LazyVM/issues/609)) ([51b6a0a](https://github.com/downerboy/LazyVM/commit/51b6a0ac125f4550026609d9ddaf37c3e359ad2d))
+
 ## [6.52.0](https://github.com/downerboy/LazyVM/compare/v6.51.1...v6.52.0) (2026-12-03)
 
 
